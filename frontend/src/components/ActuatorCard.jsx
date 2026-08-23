@@ -1,5 +1,5 @@
 import React from 'react';
-import { Waves, Wind, Cog, CheckCircle2, Power, AlertCircle } from 'lucide-react';
+import { Waves, Wind, Cog, Power, Sparkles, CheckCircle2 } from 'lucide-react';
 
 const ActuatorCard = ({
   name = 'Water Sprayer',
@@ -23,9 +23,9 @@ const ActuatorCard = ({
       <div className="glass-card-header">
         <div className="glass-card-title">
           <div className={`sensor-icon-circle ${isOn ? 'icon-actuator-on' : 'icon-actuator-off'}`}>
-            <Icon size={18} className={isOn && type === 'fan' ? 'animate-spin-slow' : ''} />
+            <Icon size={20} className={isOn && type === 'fan' ? 'animate-spin-slow' : isOn && type === 'motor' ? 'animate-spin' : ''} />
           </div>
-          <span>{name}</span>
+          <span className="font-heading tracking-wider">{name}</span>
         </div>
         <span className={`badge ${isOffline ? 'badge-offline' : isOn ? 'badge-on' : 'badge-off'}`}>
           <span className={`status-dot ${isOffline ? 'offline' : isOn ? 'healthy pulse' : 'off'}`} />
@@ -36,30 +36,30 @@ const ActuatorCard = ({
       <div className="actuator-body">
         <div className="actuator-status-row">
           <div className="actuator-state-indicator">
-            <span className="actuator-state-label">Relay State</span>
+            <span className="actuator-state-label">Relay Pin Circuit</span>
             <span className={`actuator-state-value font-mono ${isOn ? 'text-emerald' : 'text-dim'}`}>
-              {isOffline ? 'DISCONNECTED' : isOn ? 'CLOSED (HIGH)' : 'OPEN (LOW)'}
+              {isOffline ? 'DISCONNECTED' : isOn ? 'CLOSED (HIGH 5V)' : 'OPEN (STANDBY 0V)'}
             </span>
           </div>
 
           <div className="actuator-power-badge">
-            <Power size={14} className={isOn ? 'text-emerald' : 'text-dim'} />
-            <span className="text-xs font-semibold">{isOn ? '12V ACTIVE' : '0V IDLE'}</span>
+            <Power size={13} className={isOn ? 'text-emerald' : 'text-dim'} />
+            <span className="text-xs font-bold font-mono">{isOn ? '12V ACTIVE' : '0V IDLE'}</span>
           </div>
         </div>
 
         {/* Arduino Decision Rationale */}
         <div className="actuator-reason-box">
-          <span className="reason-label">Arduino Decision Rationale:</span>
+          <span className="reason-label">Arduino Autonomous Logic:</span>
           <p className="reason-text">
-            {isOffline ? 'Hardware offline — no active telemetry signal.' : `"${reason}"`}
+            {isOffline ? 'Hardware offline — telemetry stream paused.' : `"${reason}"`}
           </p>
         </div>
       </div>
 
-      <div className="actuator-footer">
-        <span className="text-xs text-dim">Pin: {pin}</span>
-        <span className="text-xs text-dim">Auto-Controlled</span>
+      <div className="actuator-footer font-mono text-[11px] text-dim">
+        <span>Channel: {pin}</span>
+        <span className="text-emerald font-semibold">Autonomous Closed-Loop</span>
       </div>
     </div>
   );

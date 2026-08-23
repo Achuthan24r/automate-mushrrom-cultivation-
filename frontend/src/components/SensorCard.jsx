@@ -1,6 +1,5 @@
 import React from 'react';
-import { Thermometer, Droplets, ArrowUpRight, ArrowDownRight, Minus, AlertCircle } from 'lucide-react';
-import { useTelemetry } from '../context/TelemetryContext';
+import { Thermometer, Droplets, ArrowUpRight, ArrowDownRight, Minus, AlertCircle, Sparkles } from 'lucide-react';
 
 const SensorCard = ({ type = 'temperature', value, unit = '°C', minTarget = 18, maxTarget = 26, isOffline = false }) => {
   const isTemp = type === 'temperature';
@@ -9,7 +8,7 @@ const SensorCard = ({ type = 'temperature', value, unit = '°C', minTarget = 18,
 
   // Evaluate status
   let status = 'normal';
-  let statusLabel = 'NORMAL';
+  let statusLabel = 'OPTIMAL';
 
   if (isOffline) {
     status = 'offline';
@@ -47,9 +46,9 @@ const SensorCard = ({ type = 'temperature', value, unit = '°C', minTarget = 18,
       <div className="glass-card-header">
         <div className="glass-card-title">
           <div className={`sensor-icon-circle ${isTemp ? 'icon-temp' : 'icon-hum'}`}>
-            <Icon size={18} />
+            <Icon size={20} />
           </div>
-          <span>{title}</span>
+          <span className="font-heading tracking-wider">{title}</span>
         </div>
         <span className={`badge badge-${status}`}>
           <span className={`status-dot ${status} ${status === 'healthy' || status === 'critical' ? 'pulse' : ''}`} />
@@ -59,10 +58,10 @@ const SensorCard = ({ type = 'temperature', value, unit = '°C', minTarget = 18,
 
       <div className="sensor-card-body">
         {isOffline ? (
-          <div className="sensor-offline-placeholder">
-            <span className="sensor-value-large text-dim">--.- <span className="sensor-unit">{unit}</span></span>
-            <span className="text-xs text-rose font-semibold flex items-center gap-1">
-              <AlertCircle size={13} /> Hardware disconnected
+          <div className="sensor-offline-placeholder py-3">
+            <div className="sensor-value-large text-dim">--.- <span className="sensor-unit">{unit}</span></div>
+            <span className="text-xs text-rose font-semibold flex items-center gap-1.5 mt-1">
+              <AlertCircle size={14} /> Hardware Link Standby
             </span>
           </div>
         ) : (
@@ -80,9 +79,9 @@ const SensorCard = ({ type = 'temperature', value, unit = '°C', minTarget = 18,
                   style={{ width: `${safeRangePercent}%` }}
                 />
               </div>
-              <div className="sensor-range-labels">
+              <div className="sensor-range-labels font-mono">
                 <span>Target: {minTarget}{unit} – {maxTarget}{unit}</span>
-                <span className="font-mono">{safeRangePercent.toFixed(0)}% optimal</span>
+                <span className="text-emerald font-semibold">{safeRangePercent.toFixed(0)}% in-band</span>
               </div>
             </div>
           </>
@@ -90,10 +89,12 @@ const SensorCard = ({ type = 'temperature', value, unit = '°C', minTarget = 18,
       </div>
 
       <div className="sensor-card-footer">
-        <span className="footer-sensor-model">
-          Sensor: {isTemp ? 'DHT22 Digital' : 'DHT22 Capacitive RH'} (Pin D7)
+        <span className="footer-sensor-model font-mono text-[11px]">
+          {isTemp ? 'DHT22 Digital Probe' : 'DHT22 Capacitive RH'}
         </span>
-        <span className="footer-telemetry-rate">2.0s refresh</span>
+        <span className="footer-telemetry-rate flex items-center gap-1 text-[11px] font-semibold text-emerald">
+          <Sparkles size={11} /> 2s Real-Time
+        </span>
       </div>
     </div>
   );

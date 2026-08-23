@@ -6,7 +6,7 @@ import ActuatorCard from '../components/ActuatorCard';
 import AutomationStatusBanner from '../components/AutomationStatusBanner';
 import AlertBanner from '../components/AlertBanner';
 import LiveSensorChart from '../charts/LiveSensorChart';
-import { Sparkles, Activity, Bluetooth, ShieldCheck, RefreshCw, Cpu, Layers } from 'lucide-react';
+import { Sparkles, Activity, Bluetooth, ShieldCheck, RefreshCw, Cpu, Layers, Sprout, Play, Square } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const Dashboard = () => {
@@ -23,34 +23,44 @@ const Dashboard = () => {
 
   return (
     <div className="page-wrapper animate-fade-in">
-      {/* Top Banner Alert (if abnormal conditions or offline) */}
+      {/* Top Banner Alert (if offline or threshold alert) */}
       <AlertBanner />
 
-      {/* Page Header */}
-      <div className="dashboard-header-row mb-6">
+      {/* Hero Welcome Header */}
+      <div className="dashboard-header-row flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold flex items-center gap-2">
-            <span>{settings.farmName || 'Smart Mushroom Cultivation Dashboard'}</span>
-          </h1>
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald">
+              <Sprout size={20} />
+            </div>
+            <h1 className="text-2xl md:text-3xl font-extrabold font-heading text-white">
+              {settings.farmName || 'Smart Mushroom Cultivation Dashboard'}
+            </h1>
+          </div>
           <p className="text-muted text-sm mt-1">
-            Real-time environmental telemetry, spectral disease indication & Arduino actuator state.
+            Real-time environmental telemetry, spectral disease indication & Arduino autonomous actuators.
           </p>
         </div>
 
-        <div className="dashboard-header-meta">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
+          <div className="glass-card py-2 px-3 flex items-center gap-2 border-card">
             <span className={`status-dot ${isDataOffline ? 'offline' : 'healthy pulse'}`} />
-            <span className="text-xs font-mono text-dim">
-              {isDataOffline ? 'Hardwire/BT Offline' : 'Protocol: HC-05 SPP 9600 Baud'}
+            <span className="text-xs font-mono text-white font-bold">
+              {isDataOffline ? 'DATA OFFLINE' : 'HC-05 LINK ACTIVE'}
             </span>
           </div>
+
+          <Link to="/bluetooth" className="btn btn-secondary btn-sm">
+            <Bluetooth size={15} className="text-cyan" />
+            <span>Manage Link</span>
+          </Link>
         </div>
       </div>
 
       {/* Overall Automation Status Card */}
       <AutomationStatusBanner />
 
-      {/* Main Environmental & Actuation Grid */}
+      {/* Primary Telemetry Grid */}
       <div className="grid-cards grid-cards-4 mt-6">
         {/* 1. Temperature Card */}
         <SensorCard
@@ -82,7 +92,7 @@ const Dashboard = () => {
           isOffline={isDataOffline}
         />
 
-        {/* 4. Ventilation Fan Card */}
+        {/* 4. Circulation Fan Card */}
         <ActuatorCard
           name="Circulation Fan"
           type="fan"
@@ -93,9 +103,8 @@ const Dashboard = () => {
         />
       </div>
 
-      {/* Mushroom Health & Actuator Second Row */}
+      {/* Spectral Mushroom Health & Harvesting Motor Row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mt-6">
-        {/* Mushroom Health with Spectral RGB Swatch (Takes 2 cols on desktop) */}
         <div className="lg:col-span-2">
           <MushroomHealthCard
             health={sensorData.mushroomHealth}
@@ -106,10 +115,9 @@ const Dashboard = () => {
           />
         </div>
 
-        {/* Collection Motor Card */}
         <div className="lg:col-span-1">
           <ActuatorCard
-            name="Harvesting Collection Motor"
+            name="Harvest Collection Motor"
             type="motor"
             status={sensorData.motorStatus}
             reason={sensorData.motorReason}
@@ -119,19 +127,21 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Real-Time Rolling Graph */}
+      {/* Live Rolling Graph */}
       <div className="mt-6">
-        <LiveSensorChart height={300} />
+        <LiveSensorChart height={310} />
       </div>
 
       {/* Hardware Telemetry Interactive Testing Strip */}
-      <div className="glass-card mt-6 p-4">
+      <div className="glass-card mt-6 p-4 border-card">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Sparkles size={18} className="text-emerald" />
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald">
+              <Sparkles size={18} />
+            </div>
             <div>
-              <h4 className="text-sm font-bold">Hardware Telemetry Verification Strip</h4>
-              <p className="text-xs text-muted">Instantly inject test sample streams from prompt specification:</p>
+              <h4 className="text-sm font-bold text-white">One-Touch Hardware Telemetry Verification</h4>
+              <p className="text-xs text-muted">Test how MushroomGuard responds to physical sensor conditions:</p>
             </div>
           </div>
 
@@ -139,29 +149,30 @@ const Dashboard = () => {
             <button
               className={`btn btn-sm ${activePreset === 0 ? 'btn-primary' : 'btn-secondary'}`}
               onClick={() => injectSamplePreset(0)}
-              title="TEMP:25.4,HUM:82.5,SPRAY:OFF,FAN:ON,MOTOR:OFF,HEALTH:GOOD,RED:180,GREEN:175,BLUE:170"
+              title="Sample 1: 25.4°C, 82.5%, Spray: OFF, Fan: ON, Health: GOOD"
             >
-              Sample 1: Good
+              🌿 Sample 1: Healthy
             </button>
             <button
               className={`btn btn-sm ${activePreset === 1 ? 'btn-primary' : 'btn-secondary'}`}
               onClick={() => injectSamplePreset(1)}
-              title="TEMP:29.8,HUM:68.2,SPRAY:ON,FAN:ON,MOTOR:OFF,HEALTH:WARNING,RED:210,GREEN:160,BLUE:130"
+              title="Sample 2: 29.8°C, 68.2%, Spray: ON, Fan: ON, Health: WARNING"
             >
-              Sample 2: Warning
+              ⚠️ Sample 2: Thermal Warning
             </button>
             <button
               className={`btn btn-sm ${activePreset === 2 ? 'btn-primary' : 'btn-secondary'}`}
               onClick={() => injectSamplePreset(2)}
-              title="TEMP:27.1,HUM:80.4,SPRAY:OFF,FAN:OFF,MOTOR:ON,HEALTH:DISEASE,RED:230,GREEN:100,BLUE:70"
+              title="Sample 3: 27.1°C, 80.4%, Motor: ON, Health: DISEASE"
             >
-              Sample 3: Disease
+              🚨 Sample 3: Disease Alert
             </button>
             <button
               className={`btn btn-sm ${isSimulating ? 'btn-danger' : 'btn-outline-emerald'}`}
               onClick={() => toggleContinuousSimulation(!isSimulating)}
             >
-              {isSimulating ? 'Stop Stream' : 'Live Stream Emulation'}
+              {isSimulating ? <Square size={13} /> : <Play size={13} />}
+              <span>{isSimulating ? 'Stop Stream' : 'Live Stream Emulation'}</span>
             </button>
           </div>
         </div>

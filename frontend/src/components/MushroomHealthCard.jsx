@@ -1,5 +1,5 @@
 import React from 'react';
-import { Eye, AlertTriangle, CheckCircle2, ShieldAlert, Sparkles, Info } from 'lucide-react';
+import { Eye, AlertTriangle, CheckCircle2, ShieldAlert, Sparkles, Info, ShieldCheck } from 'lucide-react';
 
 const MushroomHealthCard = ({
   health = 'HEALTHY',
@@ -17,27 +17,27 @@ const MushroomHealthCard = ({
   let statusKey = 'healthy';
   let badgeText = 'HEALTHY';
   let badgeClass = 'badge-healthy';
-  let HealthIcon = CheckCircle2;
-  let statusSummary = 'Color profile is within normal baseline parameters. Mycelium & cap tissue show healthy pigmentation.';
+  let HealthIcon = ShieldCheck;
+  let statusSummary = 'Color profile matches optimal mycelium and pinhead pigmentation curves. Healthy tissue growth confirmed.';
 
   if (isOffline) {
     statusKey = 'offline';
     badgeText = 'DATA OFFLINE';
     badgeClass = 'badge-offline';
     HealthIcon = Info;
-    statusSummary = 'Waiting for color sensor stream from Arduino...';
+    statusSummary = 'Waiting for spectral sensor packet stream from Arduino...';
   } else if (isDisease) {
     statusKey = 'disease';
     badgeText = 'DISEASE SUSPECTED';
     badgeClass = 'badge-critical';
     HealthIcon = ShieldAlert;
-    statusSummary = 'Color values significantly deviate from calibrated normal profile. Possible bacterial blotch, mold or discoloration detected.';
+    statusSummary = 'Spectral reflectance deviates significantly from baseline. Possible bacterial blotch or discoloration detected.';
   } else if (isWarning) {
     statusKey = 'warning';
     badgeText = 'WARNING';
     badgeClass = 'badge-warning';
     HealthIcon = AlertTriangle;
-    statusSummary = 'Color shift detected. Indicates possible environmental stress, cap drying, or abnormal growth dynamics.';
+    statusSummary = 'Mild color shift detected on cap surface. May indicate moisture stress or localized discoloration.';
   }
 
   const rgbColorString = `rgb(${red}, ${green}, ${blue})`;
@@ -47,9 +47,9 @@ const MushroomHealthCard = ({
       <div className="glass-card-header">
         <div className="glass-card-title">
           <div className="sensor-icon-circle icon-color">
-            <Eye size={18} />
+            <Eye size={20} />
           </div>
-          <span>Mushroom Health Indication</span>
+          <span className="font-heading tracking-wider">Mushroom Spectral Health Indication</span>
         </div>
         <span className={`badge ${badgeClass}`}>
           <HealthIcon size={14} />
@@ -58,18 +58,21 @@ const MushroomHealthCard = ({
       </div>
 
       <div className="mushroom-health-body">
-        {/* Main Swatch & Health Status Row */}
+        {/* 3D Orb Swatch & Health Status Details */}
         <div className="health-swatch-row">
           <div className="swatch-container">
             <div
               className="color-swatch-ring"
               style={{
                 backgroundColor: isOffline ? '#475569' : rgbColorString,
-                boxShadow: isOffline ? 'none' : `0 0 25px ${rgbColorString}55`
+                boxShadow: isOffline
+                  ? 'none'
+                  : `0 12px 30px ${rgbColorString}66, 0 0 20px ${rgbColorString}44, inset 0 3px 6px rgba(255,255,255,0.4)`
               }}
-              title={`Live Color Sensor Swatch: R:${red} G:${green} B:${blue}`}
+              title={`Spectral Reading: R:${red} G:${green} B:${blue}`}
             >
               <div className="swatch-reflection" />
+              <Sparkles size={16} className="text-white/60" />
             </div>
             <div className="swatch-meta">
               <span className="swatch-label">Measured Color</span>
@@ -84,20 +87,20 @@ const MushroomHealthCard = ({
               <span className={`health-title-text text-${statusKey}`}>
                 {isOffline ? 'SENSOR STANDBY' : badgeText}
               </span>
-              <span className="health-sublabel">
-                Color-based health indication
+              <span className="health-sublabel flex items-center gap-1 mt-0.5">
+                <Sparkles size={12} className="text-emerald" /> Color-based health indication
               </span>
             </div>
             <p className="health-summary-text">{statusSummary}</p>
           </div>
         </div>
 
-        {/* Color Sensor Breakdown (RGB Channels) */}
+        {/* RGB Breakdown Meter Bars */}
         <div className="rgb-channels-grid">
           <div className="rgb-channel-box">
-            <div className="rgb-channel-header">
-              <span className="text-rose font-bold">RED</span>
-              <span className="font-mono text-sm">{isOffline ? '--' : red}</span>
+            <div className="rgb-channel-header font-mono">
+              <span className="text-rose font-bold">RED (R)</span>
+              <span className="text-sm font-extrabold text-white">{isOffline ? '--' : red}</span>
             </div>
             <div className="rgb-meter-track">
               <div
@@ -108,9 +111,9 @@ const MushroomHealthCard = ({
           </div>
 
           <div className="rgb-channel-box">
-            <div className="rgb-channel-header">
-              <span className="text-emerald font-bold">GREEN</span>
-              <span className="font-mono text-sm">{isOffline ? '--' : green}</span>
+            <div className="rgb-channel-header font-mono">
+              <span className="text-emerald font-bold">GREEN (G)</span>
+              <span className="text-sm font-extrabold text-white">{isOffline ? '--' : green}</span>
             </div>
             <div className="rgb-meter-track">
               <div
@@ -121,9 +124,9 @@ const MushroomHealthCard = ({
           </div>
 
           <div className="rgb-channel-box">
-            <div className="rgb-channel-header">
-              <span className="text-cyan font-bold">BLUE</span>
-              <span className="font-mono text-sm">{isOffline ? '--' : blue}</span>
+            <div className="rgb-channel-header font-mono">
+              <span className="text-cyan font-bold">BLUE (B)</span>
+              <span className="text-sm font-extrabold text-white">{isOffline ? '--' : blue}</span>
             </div>
             <div className="rgb-meter-track">
               <div
@@ -134,20 +137,18 @@ const MushroomHealthCard = ({
           </div>
         </div>
 
-        {/* Scientific Disclaimer Note (Mandatory requirement) */}
+        {/* Scientific Disclaimer Note */}
         <div className="health-disclaimer-box">
-          <Info size={14} className="text-emerald shrink-0" />
+          <Info size={15} className="text-emerald shrink-0 mt-0.5" />
           <p className="text-xs text-muted leading-relaxed">
-            <strong>Scientific Notice:</strong> This reading is a <em>color-based health indication</em> derived from TCS3200 spectral reflection. It provides early warning of surface shifts and is not a clinical pathology diagnosis. Calibrate thresholds in Settings.
+            <strong>Scientific Calibration Notice:</strong> This metric is a <em>color-based health indication</em> derived from TCS3200 photodiode reflection. It serves as an early-warning cultivation indicator and is not a clinical diagnosis. Thresholds are customizable in Settings.
           </p>
         </div>
       </div>
 
-      <div className="sensor-card-footer">
-        <span className="footer-sensor-model">
-          Sensor: TCS3200 RGB Spectral Photodiode
-        </span>
-        <span className="footer-telemetry-rate">Baseline: Oyster Mushroom</span>
+      <div className="sensor-card-footer font-mono text-[11px]">
+        <span>Sensor: TCS3200 RGB Spectral Photodiode</span>
+        <span className="text-emerald">Species: Oyster Mushroom</span>
       </div>
     </div>
   );
