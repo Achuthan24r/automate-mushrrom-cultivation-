@@ -1,13 +1,13 @@
 import React from 'react';
-import { Thermometer, Droplets, ArrowUpRight, ArrowDownRight, Minus, AlertCircle, Sparkles } from 'lucide-react';
+import { Thermometer, Droplets, ArrowUpRight, ArrowDownRight, AlertCircle, Sparkles, Compass } from 'lucide-react';
 
 const SensorCard = ({ type = 'temperature', value, unit = '°C', minTarget = 18, maxTarget = 26, isOffline = false }) => {
   const isTemp = type === 'temperature';
   const Icon = isTemp ? Thermometer : Droplets;
-  const title = isTemp ? 'Temperature' : 'Humidity';
+  const title = isTemp ? 'Temperature' : 'Relative Humidity';
 
   // Evaluate status
-  let status = 'normal';
+  let status = 'healthy';
   let statusLabel = 'OPTIMAL';
 
   if (isOffline) {
@@ -38,8 +38,16 @@ const SensorCard = ({ type = 'temperature', value, unit = '°C', minTarget = 18,
     }
   }
 
-  // Progress Bar percentage within safe range
-  const safeRangePercent = Math.min(100, Math.max(0, ((value - (minTarget - 5)) / ((maxTarget + 5) - (minTarget - 5))) * 100));
+  // Safe percentage within the target bounds (0% to 100%)
+  const minVal = isTemp ? 10 : 40;
+  const maxVal = isTemp ? 40 : 100;
+  const numVal = value !== undefined && value !== null ? Number(value) : minVal;
+  const normalizedPercent = Math.min(100, Math.max(0, ((numVal - minVal) / (maxVal - minVal)) * 100));
+
+  // Circular gauge math (radius 22, circumference = 2 * PI * 22 ~= 138.23)
+  const radius = 22;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = isOffline ? circumference : circumference - (normalizedPercent / 100) * circumference;
 
   return (
     <div className={`glass-card sensor-card sensor-card-${status} animate-fade-in`}>
@@ -48,7 +56,7 @@ const SensorCard = ({ type = 'temperature', value, unit = '°C', minTarget = 18,
           <div className={`sensor-icon-circle ${isTemp ? 'icon-temp' : 'icon-hum'}`}>
             <Icon size={20} />
           </div>
-          <span className="font-heading tracking-wider">{title}</span>
+          <span className="font-heading tracking-wider text-sm">{title}</span>
         </div>
         <span className={`badge badge-${status}`}>
           <span className={`status-dot ${status} ${status === 'healthy' || status === 'critical' ? 'pulse' : ''}`} />
@@ -66,34 +74,53 @@ const SensorCard = ({ type = 'temperature', value, unit = '°C', minTarget = 18,
           </div>
         ) : (
           <>
-            <div className="sensor-value-large">
-              <span>{value !== undefined && value !== null ? Number(value).toFixed(1) : '--.-'}</span>
-              <span className="sensor-unit">{unit}</span>
+            <div className="sensor-metric-wrapper">
+              <div className="sensor-value-large">
+                <span>{value !== undefined && value !== null ? Number(value).toFixed(1) : '--.-'}</span>
+                <span className="sensor-unit">{unit}</span>
+              </div>
+
+              {/* Radial Arc Mini Gauge */}
+              <svg className="radial-arc-svg" viewBox="0 0 54 54">
+                <circle
+                  className="radial-track"
+                  cx="27"
+                  cy="27"
+                  r={radius}
+                />
+                <circle
+                  className={`radial-fill ${status}`}
+                  cx="27"
+                  cy="27"
+                  r={radius}
+                  strokeDasharray={circumference}
+                  strokeDashoffset={strokeDashoffset}
+                />
+              </svg>
             </div>
 
-            {/* Target Range Progress Indicator */}
-            <div className="sensor-range-container">
-              <div className="sensor-range-track">
-                <div
-                  className={`sensor-range-fill fill-${status}`}
-                  style={{ width: `${safeRangePercent}%` }}
-                />
-              </div>
-              <div className="sensor-range-labels font-mono">
-                <span>Target: {minTarget}{unit} – {maxTarget}{unit}</span>
-                <span className="text-emerald font-semibold">{safeRangePercent.toFixed(0)}% in-band</span>
-              </div>
+            {/* Target Range Progress Track */}
+            <div className="sensor-range-track">
+              <div
+                className={`sensor-range-fill fill-${status}`}
+                style={{ width: `${normalizedPercent}%` }}
+              />
+            </div>
+
+            <div className="sensor-range-labels font-mono">
+              <span>Ideal: {minTarget}{unit} – {maxTarget}{unit}</span>
+              <span className="text-emerald font-semibold">{normalizedPercent.toFixed(0)}% gauge</span>
             </div>
           </>
         )}
       </div>
 
-      <div className="sensor-card-footer">
-        <span className="footer-sensor-model font-mono text-[11px]">
-          {isTemp ? 'DHT22 Digital Probe' : 'DHT22 Capacitive RH'}
+      <div className="sensor-card-footer font-mono text-[11px]">
+        <span className="text-muted">
+          {isTemp ? 'DHT22 Thermal Probe' : 'DHT22 Capacitive RH'}
         </span>
-        <span className="footer-telemetry-rate flex items-center gap-1 text-[11px] font-semibold text-emerald">
-          <Sparkles size={11} /> 2s Real-Time
+        <span className="text-emerald flex items-center gap-1 font-bold">
+          <Sparkles size={11} /> 2.0s Live
         </span>
       </div>
     </div>
