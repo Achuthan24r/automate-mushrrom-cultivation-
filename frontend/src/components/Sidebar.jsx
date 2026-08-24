@@ -9,8 +9,8 @@ import {
   Cpu,
   Bluetooth,
   Sprout,
-  Compass,
-  FileCode2
+  FileCode2,
+  Radio
 } from 'lucide-react';
 import { useTelemetry } from '../context/TelemetryContext';
 
@@ -52,12 +52,14 @@ const Sidebar = () => {
       <div className="sidebar-status-box">
         <div className="status-box-header">
           <span className="status-box-label">HARDWARE LINK</span>
-          <span className={`status-dot ${isOnline ? 'online pulse' : 'offline'}`} />
+          <span className={`status-dot ${isOnline ? 'healthy pulse' : 'offline'}`} />
         </div>
         <div className="status-box-device">
-          <span>{deviceStatus.deviceName || 'HC-05 Arduino'}</span>
+          <span className="font-mono text-xs text-white font-semibold truncate max-w-[130px]">
+            {deviceStatus.deviceName || 'HC-05 Arduino'}
+          </span>
           <span className={`badge ${isOnline ? 'badge-healthy' : 'badge-offline'} btn-sm`}>
-            {isOnline ? 'LIVE TELEMETRY' : 'DATA OFFLINE'}
+            {isOnline ? 'LIVE TELEMETRY' : 'OFFLINE'}
           </span>
         </div>
       </div>

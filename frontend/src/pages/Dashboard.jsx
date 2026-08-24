@@ -6,7 +6,7 @@ import ActuatorCard from '../components/ActuatorCard';
 import AutomationStatusBanner from '../components/AutomationStatusBanner';
 import AlertBanner from '../components/AlertBanner';
 import LiveSensorChart from '../charts/LiveSensorChart';
-import { Sparkles, Activity, Bluetooth, ShieldCheck, RefreshCw, Cpu, Layers, Sprout, Play, Square } from 'lucide-react';
+import { Sparkles, Activity, Bluetooth, ShieldCheck, RefreshCw, Cpu, Layers, Sprout, Play, Square, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const Dashboard = () => {
@@ -21,6 +21,8 @@ const Dashboard = () => {
     isDataOffline
   } = useTelemetry();
 
+  const isOnline = !isDataOffline;
+
   return (
     <div className="page-wrapper animate-fade-in">
       {/* Top Banner Alert (if offline or threshold alert) */}
@@ -29,24 +31,26 @@ const Dashboard = () => {
       {/* Hero Welcome Header */}
       <div className="dashboard-header-row flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald">
-              <Sprout size={20} />
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald">
+              <Sprout size={22} />
             </div>
-            <h1 className="text-2xl md:text-3xl font-extrabold font-heading text-white">
-              {settings.farmName || 'Smart Mushroom Cultivation Dashboard'}
-            </h1>
+            <div>
+              <h1 className="text-2xl md:text-3xl font-extrabold font-heading text-white">
+                {settings.farmName || 'Smart Mushroom Cultivation Dashboard'}
+              </h1>
+              <p className="text-muted text-sm mt-0.5">
+                Real-time environmental telemetry, spectral disease indication & Arduino autonomous actuators.
+              </p>
+            </div>
           </div>
-          <p className="text-muted text-sm mt-1">
-            Real-time environmental telemetry, spectral disease indication & Arduino autonomous actuators.
-          </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="glass-card py-2 px-3 flex items-center gap-2 border-card">
-            <span className={`status-dot ${isDataOffline ? 'offline' : 'healthy pulse'}`} />
+          <div className="glass-card py-2 px-3.5 flex items-center gap-2.5 border-card">
+            <span className={`status-dot ${isOnline ? 'healthy pulse' : 'offline'}`} />
             <span className="text-xs font-mono text-white font-bold">
-              {isDataOffline ? 'DATA OFFLINE' : 'HC-05 LINK ACTIVE'}
+              {isOnline ? 'HC-05 LINK ACTIVE' : 'DATA STANDBY'}
             </span>
           </div>
 
@@ -133,11 +137,11 @@ const Dashboard = () => {
       </div>
 
       {/* Hardware Telemetry Interactive Testing Strip */}
-      <div className="glass-card mt-6 p-4 border-card">
+      <div className="glass-card mt-6 p-5 border-card">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald">
-              <Sparkles size={18} />
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald shrink-0">
+              <Zap size={20} className="text-amber-400" />
             </div>
             <div>
               <h4 className="text-sm font-bold text-white">One-Touch Hardware Telemetry Verification</h4>

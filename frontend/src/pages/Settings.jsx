@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useTelemetry } from '../context/TelemetryContext';
 import { updateSettings } from '../services/api';
+import { MUSHROOM_SPECIES, MUSHROOM_SPECIES_CATEGORIES } from '../data/mushroomSpecies';
 import {
   Settings as SettingsIcon,
   Save,
@@ -16,7 +17,13 @@ import {
   Sparkles,
   Layers,
   Volume2,
-  Check
+  Check,
+  Palette,
+  ShieldCheck,
+  Search,
+  Clock,
+  FlaskConical,
+  Sprout
 } from 'lucide-react';
 
 const Settings = () => {
@@ -24,77 +31,37 @@ const Settings = () => {
   const [formData, setFormData] = useState({ ...settings });
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [selectedPresetKey, setSelectedPresetKey] = useState('oyster');
+  const [selectedPresetKey, setSelectedPresetKey] = useState('oyster_pearl');
+  const [speciesCategory, setSpeciesCategory] = useState('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
 
-  // Mushroom Presets
-  const speciesPresets = {
-    oyster: {
-      name: 'Oyster Mushroom (Pleurotus ostreatus)',
-      short: 'Oyster Mushroom',
-      icon: '🍄',
-      tempMin: 18.0,
-      tempMax: 26.0,
-      humidityMin: 80.0,
-      humidityMax: 95.0,
-      targetRed: 180,
-      targetGreen: 175,
-      targetBlue: 170
-    },
-    shiitake: {
-      name: 'Shiitake Mushroom (Lentinula edodes)',
-      short: 'Shiitake Mushroom',
-      icon: '🪵',
-      tempMin: 16.0,
-      tempMax: 22.0,
-      humidityMin: 75.0,
-      humidityMax: 90.0,
-      targetRed: 120,
-      targetGreen: 85,
-      targetBlue: 60
-    },
-    button: {
-      name: 'White Button Mushroom (Agaricus bisporus)',
-      short: 'White Button',
-      icon: '⚪',
-      tempMin: 14.0,
-      tempMax: 20.0,
-      humidityMin: 85.0,
-      humidityMax: 92.0,
-      targetRed: 220,
-      targetGreen: 215,
-      targetBlue: 210
-    },
-    lions_mane: {
-      name: "Lion's Mane (Hericium erinaceus)",
-      short: "Lion's Mane",
-      icon: '🦁',
-      tempMin: 18.0,
-      tempMax: 24.0,
-      humidityMin: 85.0,
-      humidityMax: 95.0,
-      targetRed: 240,
-      targetGreen: 235,
-      targetBlue: 230
-    }
+  const filteredSpecies = useMemo(() => {
+    return Object.values(MUSHROOM_SPECIES).filter(item => {
+      const matchesCategory = speciesCategory === 'ALL' || item.category === speciesCategory;
+      const matchesSearch = !searchQuery ||
+        item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.short.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.description.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchesCategory && matchesSearch;
+    });
+  }, [speciesCategory, searchQuery]);
+
+  const applyPreset = (item) => {
+    setSelectedPresetKey(item.id);
+    setFormData(prev => ({
+      ...prev,
+      mushroomSpecies: item.name,
+      tempMin: item.tempMin,
+      tempMax: item.tempMax,
+      humidityMin: item.humidityMin,
+      humidityMax: item.humidityMax,
+      targetRed: item.targetRed,
+      targetGreen: item.targetGreen,
+      targetBlue: item.targetBlue
+    }));
   };
 
-  const applyPreset = (key) => {
-    setSelectedPresetKey(key);
-    const preset = speciesPresets[key];
-    if (preset) {
-      setFormData(prev => ({
-        ...prev,
-        mushroomSpecies: preset.name,
-        tempMin: preset.tempMin,
-        tempMax: preset.tempMax,
-        humidityMin: preset.humidityMin,
-        humidityMax: preset.humidityMax,
-        targetRed: preset.targetRed,
-        targetGreen: preset.targetGreen,
-        targetBlue: preset.targetBlue
-      }));
-    }
-  };
+  const activeSpeciesDetails = MUSHROOM_SPECIES[selectedPresetKey] || Object.values(MUSHROOM_SPECIES)[0];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -107,7 +74,7 @@ const Settings = () => {
         setSettings(res.data);
       }
       setSavedSuccess(true);
-      setTimeout(() => setSavedSuccess(false), 3000);
+      setTimeout(() => setSavedSuccess(false), 3500);
     } catch (err) {
       console.error('Failed to save settings:', err);
     } finally {
@@ -115,26 +82,42 @@ const Settings = () => {
     }
   };
 
+  const currentRgbString = `rgb(${formData.targetRed ?? 180}, ${formData.targetGreen ?? 175}, ${formData.targetBlue ?? 170})`;
+
   return (
     <div className="page-wrapper animate-fade-in">
-      <div className="mb-6">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald">
-            <SettingsIcon size={20} />
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald">
+              <SettingsIcon size={20} />
+            </div>
+            <div>
+              <h1 className="text-2xl md:text-3xl font-extrabold font-heading text-white">System Settings & Calibration</h1>
+              <p className="text-muted text-sm mt-0.5">
+                Customize threshold bounds, TCS3200 spectral baselines, and cultivation species profiles.
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-2xl md:text-3xl font-extrabold font-heading text-white">System Settings & Calibration</h1>
-            <p className="text-muted text-sm mt-0.5">
-              Customize threshold parameters, TCS3200 spectral baselines, and cultivation profiles.
-            </p>
-          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleSubmit}
+            className="btn btn-primary btn-sm"
+            disabled={saving}
+          >
+            <Save size={15} />
+            <span>{saving ? 'Saving...' : 'Save Configuration'}</span>
+          </button>
         </div>
       </div>
 
       {savedSuccess && (
-        <div className="glass-card mb-6 p-4 border-emerald flex items-center gap-2.5 text-emerald animate-fade-in">
+        <div className="glass-card mb-6 p-4 border-emerald flex items-center gap-2.5 text-emerald shadow-glow-emerald animate-fade-in">
           <CheckCircle2 size={20} />
-          <span className="text-sm font-bold">Cultivation & Monitoring configuration successfully updated!</span>
+          <span className="text-sm font-bold">Cultivation parameters and sensor calibration successfully updated!</span>
         </div>
       )}
 
@@ -144,47 +127,148 @@ const Settings = () => {
           <Info size={20} className="text-amber shrink-0 mt-0.5" />
           <div className="text-xs text-muted leading-relaxed">
             <strong className="text-amber block text-sm font-bold mb-0.5">Physical Separation Notice:</strong>
-            These form controls configure the <strong>MushroomGuard Monitoring & Visualizer Engine</strong>. The <strong>Arduino microcontroller</strong> executes the physical closed-loop relay automation independently based on its flashed code.
+            These form controls calibrate the <strong>MushroomGuard Real-Time Monitoring & Telemetry Engine</strong>. The <strong>Arduino microcontroller</strong> executes the physical closed-loop relay automation independently based on its flashed code.
           </div>
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* 1. Interactive Species Preset Chooser */}
-        <div className="glass-card p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <Sliders size={18} className="text-emerald" />
-              <span>Cultivation Species Preset Quick-Chooser</span>
-            </h3>
-            <span className="text-xs text-muted">Click to auto-fill thresholds</span>
+        {/* 1. Interactive Species Preset Catalog */}
+        <div className="glass-card p-6 border-card">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
+            <div>
+              <h3 className="text-base font-bold text-white flex items-center gap-2">
+                <Sliders size={18} className="text-emerald" />
+                <span>Cultivation Mushroom Species Catalog ({Object.keys(MUSHROOM_SPECIES).length} Varieties)</span>
+              </h3>
+              <p className="text-xs text-muted mt-0.5">
+                Select any species to auto-configure optimal temperature setpoints, humidity thresholds, and TCS3200 spectral cap calibration.
+              </p>
+            </div>
+
+            {/* Search Input */}
+            <div className="relative w-full lg:w-64">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-dim" />
+              <input
+                type="text"
+                className="input-field text-xs pl-8 py-1.5"
+                placeholder="Search species / genus..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-dim hover:text-white text-xs"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-            {Object.entries(speciesPresets).map(([key, item]) => {
-              const isSelected = selectedPresetKey === key;
-              return (
-                <div
-                  key={key}
-                  className={`species-preset-card ${isSelected ? 'active' : ''}`}
-                  onClick={() => applyPreset(key)}
-                >
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xl">{item.icon}</span>
-                    {isSelected && <span className="badge badge-healthy btn-sm"><Check size={10} /> Active</span>}
+          {/* Category Filter Tabs */}
+          <div className="flex flex-wrap gap-2 mb-4 pb-3 border-b border-subtle">
+            {MUSHROOM_SPECIES_CATEGORIES.map(cat => (
+              <button
+                key={cat.id}
+                type="button"
+                className={`btn btn-sm ${speciesCategory === cat.id ? 'btn-primary' : 'btn-secondary'} text-xs`}
+                onClick={() => setSpeciesCategory(cat.id)}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Species Cards Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 max-h-[360px] overflow-y-auto pr-1">
+            {filteredSpecies.length === 0 ? (
+              <div className="col-span-full py-8 text-center text-muted text-xs">
+                No mushroom species found matching "{searchQuery}".
+              </div>
+            ) : (
+              filteredSpecies.map((item) => {
+                const isSelected = selectedPresetKey === item.id;
+                const rgbPreview = `rgb(${item.targetRed}, ${item.targetGreen}, ${item.targetBlue})`;
+                return (
+                  <div
+                    key={item.id}
+                    className={`species-preset-card p-3.5 rounded-xl border cursor-pointer transition-all ${
+                      isSelected
+                        ? 'bg-emerald-500/15 border-emerald shadow-glow-emerald'
+                        : 'bg-surface-elevated/70 border-subtle hover:border-emerald/40'
+                    }`}
+                    onClick={() => applyPreset(item)}
+                  >
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-2xl">{item.icon}</span>
+                      <div className="flex items-center gap-1.5">
+                        <div
+                          className="w-3.5 h-3.5 rounded-full border border-white/20"
+                          style={{ backgroundColor: rgbPreview }}
+                          title={`Spectral RGB: ${item.targetRed}, ${item.targetGreen}, ${item.targetBlue}`}
+                        />
+                        {isSelected && (
+                          <span className="badge badge-healthy btn-sm font-bold text-[10px] py-0.5 px-1.5 flex items-center gap-1">
+                            <Check size={10} /> Active
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <strong className="text-xs font-bold text-white block truncate mb-0.5">{item.short}</strong>
+                    <span className="text-[10px] text-muted italic block truncate mb-1.5">{item.name}</span>
+                    <div className="flex items-center justify-between text-[10px] font-mono text-emerald bg-black/30 px-2 py-1 rounded">
+                      <span>{item.tempMin}–{item.tempMax}°C</span>
+                      <span>{item.humidityMin}–{item.humidityMax}% RH</span>
+                    </div>
                   </div>
-                  <strong className="text-sm font-bold text-white block mb-0.5">{item.short}</strong>
-                  <span className="text-[11px] font-mono text-dim block">
-                    {item.tempMin}–{item.tempMax}°C • {item.humidityMin}–{item.humidityMax}% RH
+                );
+              })
+            )}
+          </div>
+
+          {/* Active Species Detail Card */}
+          {activeSpeciesDetails && (
+            <div className="mt-4 p-4 rounded-xl bg-surface-elevated border border-emerald-500/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 animate-fade-in">
+              <div className="flex items-start gap-3">
+                <div className="text-3xl p-2 bg-emerald-500/10 rounded-xl border border-emerald-500/20">
+                  {activeSpeciesDetails.icon}
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h4 className="text-sm font-bold text-white">{activeSpeciesDetails.name}</h4>
+                    <span className="badge badge-healthy text-[10px]">PRESET APPLIED</span>
+                  </div>
+                  <p className="text-xs text-muted mt-0.5 max-w-2xl">{activeSpeciesDetails.description}</p>
+                  <div className="flex flex-wrap items-center gap-4 mt-2 text-[11px] text-dim">
+                    <span className="flex items-center gap-1">
+                      <FlaskConical size={12} className="text-emerald" />
+                      <strong>Substrate:</strong> {activeSpeciesDetails.substrate}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Clock size={12} className="text-cyan" />
+                      <strong>Flush Cycle:</strong> ~{activeSpeciesDetails.fruitingDays} days
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex md:flex-col items-center md:items-end gap-2 shrink-0 self-stretch justify-between md:justify-center border-t md:border-t-0 md:border-l border-subtle pt-2 md:pt-0 md:pl-4">
+                <div className="text-right">
+                  <span className="text-[10px] uppercase tracking-wider text-muted block font-semibold">Ideal Setpoints</span>
+                  <span className="text-xs font-mono font-bold text-white">
+                    {activeSpeciesDetails.tempIdeal}°C • {activeSpeciesDetails.humidityIdeal}% RH
                   </span>
                 </div>
-              );
-            })}
-          </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* 2. Farm & Hardware Identity Form */}
-        <div className="glass-card p-6">
+        <div className="glass-card p-6 border-card">
           <h3 className="text-base font-bold text-white mb-4 flex items-center gap-2">
             <Cpu size={18} className="text-emerald" />
             <span>Farm & Unit Profile Information</span>
@@ -216,7 +300,7 @@ const Settings = () => {
         </div>
 
         {/* 3. Temperature & Humidity Thresholds Form */}
-        <div className="glass-card p-6">
+        <div className="glass-card p-6 border-card">
           <h3 className="text-base font-bold text-white mb-4 flex items-center gap-2">
             <Thermometer size={18} className="text-amber" />
             <span>Environmental Telemetry Threshold Bounds</span>
@@ -269,16 +353,26 @@ const Settings = () => {
           </div>
         </div>
 
-        {/* 4. TCS3200 Color Sensor Baseline Calibration Form */}
-        <div className="glass-card p-6">
-          <h3 className="text-base font-bold text-white mb-4 flex items-center gap-2">
-            <Eye size={18} className="text-cyan" />
-            <span>TCS3200 Spectral Color Sensor Baseline Calibration</span>
-          </h3>
+        {/* 4. TCS3200 Color Sensor Baseline Calibration Form with Visual Swatch */}
+        <div className="glass-card p-6 border-card">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <Palette size={18} className="text-cyan" />
+              <span>TCS3200 Spectral Color Sensor Baseline Calibration</span>
+            </h3>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted">Baseline Color Swatch:</span>
+              <div
+                className="w-7 h-7 rounded-lg border border-white/20 shadow-md"
+                style={{ backgroundColor: currentRgbString }}
+              />
+              <span className="text-xs font-mono text-white font-bold">{currentRgbString}</span>
+            </div>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="form-group">
-              <label className="form-label text-rose">Baseline RED (0–255)</label>
+              <label className="form-label text-rose">Baseline RED Channel (0–255)</label>
               <input
                 type="number"
                 min="0"
@@ -290,7 +384,7 @@ const Settings = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label text-emerald">Baseline GREEN (0–255)</label>
+              <label className="form-label text-emerald">Baseline GREEN Channel (0–255)</label>
               <input
                 type="number"
                 min="0"
@@ -302,7 +396,7 @@ const Settings = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label text-cyan">Baseline BLUE (0–255)</label>
+              <label className="form-label text-cyan">Baseline BLUE Channel (0–255)</label>
               <input
                 type="number"
                 min="0"
@@ -316,7 +410,7 @@ const Settings = () => {
         </div>
 
         {/* 5. Watchdog & Alert Preferences */}
-        <div className="glass-card p-6">
+        <div className="glass-card p-6 border-card">
           <h3 className="text-base font-bold text-white mb-4 flex items-center gap-2">
             <Bell size={18} className="text-emerald" />
             <span>Reliability & Alarm Preferences</span>
@@ -340,8 +434,8 @@ const Settings = () => {
 
             <div className="glass-card p-4 flex items-center justify-between border-subtle">
               <div>
-                <span className="font-bold text-sm text-white block">Acoustic Alert Chime</span>
-                <span className="text-xs text-muted">Play soothing tone on warning/critical alert</span>
+                <span className="font-bold text-sm text-white block">Acoustic Alarm Tone</span>
+                <span className="text-xs text-muted">Play soothing chime on warning/critical telemetry</span>
               </div>
               <input
                 type="checkbox"
@@ -357,7 +451,7 @@ const Settings = () => {
         <div className="flex justify-end pt-2">
           <button type="submit" className="btn btn-primary btn-lg" disabled={saving}>
             <Save size={18} />
-            <span>{saving ? 'Saving...' : 'Save Configuration Form'}</span>
+            <span>{saving ? 'Saving Changes...' : 'Save Configuration Form'}</span>
           </button>
         </div>
       </form>

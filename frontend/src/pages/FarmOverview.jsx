@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Sprout,
   CheckCircle2,
@@ -14,13 +15,20 @@ import {
   Activity,
   ShieldCheck,
   TrendingUp,
-  Sparkles
+  Sparkles,
+  Check,
+  Clock,
+  FlaskConical,
+  SunMedium,
+  ArrowRight,
+  Sliders
 } from 'lucide-react';
 import { useTelemetry } from '../context/TelemetryContext';
 import { fetchFarmStatus } from '../services/api';
+import { MUSHROOM_SPECIES } from '../data/mushroomSpecies';
 
 const FarmOverview = () => {
-  const { sensorData, deviceStatus, isDataOffline } = useTelemetry();
+  const { sensorData, deviceStatus, settings, isDataOffline } = useTelemetry();
   const [farmMetrics, setFarmMetrics] = useState({
     farmStatus: 'ONLINE',
     environment: 'OPTIMAL',
@@ -51,43 +59,69 @@ const FarmOverview = () => {
   const fanStatus = isLive ? sensorData.fanStatus : 'OFF';
   const motorStatus = isLive ? (sensorData.motorStatus === 'ON' ? 'HARVESTING' : 'READY') : 'STANDBY';
 
+  // Growth Lifecycle Stages
+  const growthStages = [
+    { id: 1, title: 'Inoculation', day: 'Day 1–3', desc: 'Substrate sterile spawn introduction', status: 'completed' },
+    { id: 2, title: 'Colonization', day: 'Day 4–12', desc: 'White mycelium web spread', status: 'completed' },
+    { id: 3, title: 'Pinhead Formation', day: 'Day 13–16', desc: 'Primordia formation under 85% RH', status: 'active' },
+    { id: 4, title: 'Cap Fruiting', day: 'Day 17–21', desc: 'Rapid basidiocarp mushroom expansion', status: 'upcoming' },
+    { id: 5, title: 'Harvest Sweep', day: 'Day 22', desc: 'Automated relay harvesting sweep', status: 'upcoming' }
+  ];
+
   return (
     <div className="page-wrapper animate-fade-in">
       {/* Header */}
-      <div className="mb-6">
-        <div className="flex items-center gap-2">
-          <Sprout className="text-emerald" size={28} />
-          <h1 className="text-2xl md:text-3xl font-extrabold">Farm Overview</h1>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald">
+              <Sprout size={22} />
+            </div>
+            <div>
+              <h1 className="text-2xl md:text-3xl font-extrabold font-heading text-white">Farm Ecosystem Overview</h1>
+              <p className="text-muted text-sm mt-0.5">
+                Holistic microclimate rating, lifecycle growth stage, and multi-actuator telemetry matrix.
+              </p>
+            </div>
+          </div>
         </div>
-        <p className="text-muted text-sm mt-1">
-          Holistic environmental rating, cultivation lifecycle phase, and multi-actuator telemetry matrix.
-        </p>
+
+        <div className="flex items-center gap-3">
+          <div className="glass-card py-2 px-3 flex items-center gap-2 border-card">
+            <span className={`status-dot ${isLive ? 'healthy pulse' : 'offline'}`} />
+            <span className="text-xs font-mono text-white font-bold">
+              {isLive ? 'UNIT #1 ACTIVE' : 'UNIT #1 OFFLINE'}
+            </span>
+          </div>
+        </div>
       </div>
 
-      {/* Main Status Grid required by Section 10 */}
+      {/* Main Status Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         {/* Farm Status */}
-        <div className="glass-card flex items-center justify-between p-4">
+        <div className="glass-card flex items-center justify-between p-4 border-card">
           <div>
-            <span className="text-xs uppercase font-semibold text-muted">Farm Status</span>
-            <div className="text-xl font-bold mt-1 text-white flex items-center gap-2">
-              <span className={`status-dot ${isLive ? 'online pulse' : 'offline'}`} />
+            <span className="text-xs uppercase font-semibold text-muted tracking-wider">Farm Status</span>
+            <div className="text-xl font-bold font-heading mt-1 text-white flex items-center gap-2">
+              <span className={`status-dot ${isLive ? 'healthy pulse' : 'offline'}`} />
               {isLive ? 'ONLINE' : 'OFFLINE'}
             </div>
+            <span className="text-[11px] text-dim font-mono mt-0.5 block">Smart Cultivation Unit #1</span>
           </div>
           <div className="sensor-icon-circle icon-temp">
             <Sprout size={20} />
           </div>
         </div>
 
-        {/* Environment */}
-        <div className="glass-card flex items-center justify-between p-4">
+        {/* Environment Status */}
+        <div className="glass-card flex items-center justify-between p-4 border-card">
           <div>
-            <span className="text-xs uppercase font-semibold text-muted">Environment</span>
-            <div className="text-xl font-bold mt-1 text-emerald flex items-center gap-2">
+            <span className="text-xs uppercase font-semibold text-muted tracking-wider">Microclimate</span>
+            <div className="text-xl font-bold font-heading mt-1 text-emerald flex items-center gap-2">
               <span className={`status-dot ${envStatus === 'OPTIMAL' ? 'healthy pulse' : 'warning'}`} />
               {envStatus}
             </div>
+            <span className="text-[11px] text-dim font-mono mt-0.5 block">Target Bounds Satisfied</span>
           </div>
           <div className="sensor-icon-circle icon-hum">
             <Activity size={20} />
@@ -95,27 +129,29 @@ const FarmOverview = () => {
         </div>
 
         {/* Mushroom Health */}
-        <div className="glass-card flex items-center justify-between p-4">
+        <div className="glass-card flex items-center justify-between p-4 border-card">
           <div>
-            <span className="text-xs uppercase font-semibold text-muted">Mushroom Health</span>
-            <div className="text-xl font-bold mt-1 text-white flex items-center gap-2">
+            <span className="text-xs uppercase font-semibold text-muted tracking-wider">Spectral Health</span>
+            <div className="text-xl font-bold font-heading mt-1 text-white flex items-center gap-2">
               <span className={`status-dot ${healthStatus === 'HEALTHY' ? 'healthy pulse' : 'critical'}`} />
               {healthStatus}
             </div>
+            <span className="text-[11px] text-dim font-mono mt-0.5 block">TCS3200 Reflectance Normal</span>
           </div>
           <div className="sensor-icon-circle icon-color">
             <ShieldCheck size={20} />
           </div>
         </div>
 
-        {/* Automation */}
-        <div className="glass-card flex items-center justify-between p-4">
+        {/* Automation Status */}
+        <div className="glass-card flex items-center justify-between p-4 border-card">
           <div>
-            <span className="text-xs uppercase font-semibold text-muted">Automation</span>
-            <div className="text-xl font-bold mt-1 text-emerald flex items-center gap-2">
+            <span className="text-xs uppercase font-semibold text-muted tracking-wider">Relay Automation</span>
+            <div className="text-xl font-bold font-heading mt-1 text-emerald flex items-center gap-2">
               <span className="status-dot on pulse" />
               {automationStatus}
             </div>
+            <span className="text-[11px] text-dim font-mono mt-0.5 block">Arduino Closed-Loop</span>
           </div>
           <div className="sensor-icon-circle icon-actuator-on">
             <Cpu size={20} />
@@ -123,144 +159,236 @@ const FarmOverview = () => {
         </div>
       </div>
 
-      {/* Actuator Status Overview Grid */}
+      {/* Cultivation Growth Lifecycle Stepper */}
+      <div className="glass-card p-6 mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div className="flex items-center gap-2">
+            <Layers className="text-emerald" size={20} />
+            <h3 className="text-base font-bold text-white">Active Cultivation Lifecycle Progression</h3>
+          </div>
+          <span className="badge badge-healthy btn-sm font-mono font-bold">
+            Phase 3: Pinhead Development
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
+          {growthStages.map((stage, idx) => (
+            <div
+              key={stage.id}
+              className={`p-4 rounded-xl border transition-all ${
+                stage.status === 'active'
+                  ? 'bg-emerald-500/15 border-emerald-500/50 shadow-glow-emerald'
+                  : stage.status === 'completed'
+                  ? 'bg-slate-900/50 border-emerald-500/20 opacity-90'
+                  : 'bg-slate-900/30 border-white/5 opacity-50'
+              }`}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[10px] font-mono font-bold uppercase text-dim">Stage {stage.id}</span>
+                {stage.status === 'completed' && (
+                  <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald flex items-center justify-center">
+                    <Check size={12} />
+                  </span>
+                )}
+                {stage.status === 'active' && (
+                  <span className="badge badge-healthy btn-sm text-[10px] py-0.5 px-1.5 animate-pulse">
+                    CURRENT
+                  </span>
+                )}
+              </div>
+              <strong className="text-sm font-bold text-white block mb-0.5">{stage.title}</strong>
+              <span className="text-[11px] font-mono text-emerald block mb-1.5">{stage.day}</span>
+              <p className="text-[11px] text-muted leading-tight">{stage.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Actuator Status Matrix */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         {/* Sprayer */}
-        <div className="glass-card p-4">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-muted uppercase">Sprayer</span>
+        <div className={`glass-card p-5 border-card transition-all ${sprayerStatus === 'ON' ? 'bg-emerald-500/10 border-emerald-500/50 shadow-glow-emerald' : ''}`}>
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-semibold text-muted uppercase tracking-wider">Hydration Sprayer</span>
             <span className={`badge ${sprayerStatus === 'ON' ? 'badge-on' : 'badge-off'}`}>
+              <span className={`status-dot ${sprayerStatus === 'ON' ? 'healthy pulse' : 'off'}`} />
               {sprayerStatus}
             </span>
           </div>
-          <div className="flex items-center gap-3">
-            <Waves size={24} className={sprayerStatus === 'ON' ? 'text-emerald' : 'text-dim'} />
+          <div className="flex items-center gap-3.5 mb-2">
+            <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${sprayerStatus === 'ON' ? 'bg-emerald-500/20 text-emerald' : 'bg-slate-800 text-dim'}`}>
+              <Waves size={24} className={sprayerStatus === 'ON' ? 'animate-pulse' : ''} />
+            </div>
             <div>
-              <div className="text-lg font-bold">{sprayerStatus === 'ON' ? 'Active Hydration' : 'Standby (Optimal)'}</div>
-              <span className="text-xs text-muted">{sensorData.sprayerReason}</span>
+              <div className="text-base font-bold text-white">{sprayerStatus === 'ON' ? 'Active Spraying (Low RH)' : 'Standby (RH Optimal)'}</div>
+              <span className="text-xs text-muted font-mono">Relay 1 • Pin D4</span>
             </div>
           </div>
+          <p className="text-xs text-dim italic mt-2 pt-2 border-t border-subtle">
+            {sensorData.sprayerReason || 'Humidity maintained within safe threshold bounds.'}
+          </p>
         </div>
 
         {/* Fan */}
-        <div className="glass-card p-4">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-muted uppercase">Fan</span>
+        <div className={`glass-card p-5 border-card transition-all ${fanStatus === 'ON' ? 'bg-emerald-500/10 border-emerald-500/50 shadow-glow-emerald' : ''}`}>
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-semibold text-muted uppercase tracking-wider">Circulation Fan</span>
             <span className={`badge ${fanStatus === 'ON' ? 'badge-on' : 'badge-off'}`}>
+              <span className={`status-dot ${fanStatus === 'ON' ? 'healthy pulse' : 'off'}`} />
               {fanStatus}
             </span>
           </div>
-          <div className="flex items-center gap-3">
-            <Wind size={24} className={fanStatus === 'ON' ? 'text-emerald animate-spin-slow' : 'text-dim'} />
+          <div className="flex items-center gap-3.5 mb-2">
+            <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${fanStatus === 'ON' ? 'bg-emerald-500/20 text-emerald' : 'bg-slate-800 text-dim'}`}>
+              <Wind size={24} className={fanStatus === 'ON' ? 'animate-spin-slow text-emerald' : ''} />
+            </div>
             <div>
-              <div className="text-lg font-bold">{fanStatus === 'ON' ? 'Circulation Active' : 'Standby (Normal)'}</div>
-              <span className="text-xs text-muted">{sensorData.fanReason}</span>
+              <div className="text-base font-bold text-white">{fanStatus === 'ON' ? 'Air Circulation Active' : 'Standby (Temp Normal)'}</div>
+              <span className="text-xs text-muted font-mono">Relay 2 • Pin D5</span>
             </div>
           </div>
+          <p className="text-xs text-dim italic mt-2 pt-2 border-t border-subtle">
+            {sensorData.fanReason || 'Continuous fresh airflow circulation mode.'}
+          </p>
         </div>
 
-        {/* Collection System */}
-        <div className="glass-card p-4">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-muted uppercase">Collection System</span>
+        {/* Collection Motor */}
+        <div className={`glass-card p-5 border-card transition-all ${motorStatus === 'HARVESTING' ? 'bg-rose-500/15 border-rose-500/50 shadow-glow' : ''}`}>
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-semibold text-muted uppercase tracking-wider">Collection Motor</span>
             <span className={`badge ${motorStatus === 'HARVESTING' ? 'badge-critical' : 'badge-healthy'}`}>
+              <span className={`status-dot ${motorStatus === 'HARVESTING' ? 'critical pulse' : 'healthy'}`} />
               {motorStatus}
             </span>
           </div>
-          <div className="flex items-center gap-3">
-            <Cog size={24} className={motorStatus === 'HARVESTING' ? 'text-rose animate-spin' : 'text-dim'} />
+          <div className="flex items-center gap-3.5 mb-2">
+            <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${motorStatus === 'HARVESTING' ? 'bg-rose-500/20 text-rose' : 'bg-slate-800 text-dim'}`}>
+              <Cog size={24} className={motorStatus === 'HARVESTING' ? 'animate-spin text-rose' : ''} />
+            </div>
             <div>
-              <div className="text-lg font-bold">{motorStatus === 'HARVESTING' ? 'Motor Sweeping' : 'Ready / Armed'}</div>
-              <span className="text-xs text-muted">{sensorData.motorReason}</span>
+              <div className="text-base font-bold text-white">{motorStatus === 'HARVESTING' ? 'Harvesting Sweeper ON' : 'Armed / Standby'}</div>
+              <span className="text-xs text-muted font-mono">Relay 3 • Pin D6</span>
             </div>
           </div>
+          <p className="text-xs text-dim italic mt-2 pt-2 border-t border-subtle">
+            {sensorData.motorReason || 'Awaiting color anomaly or automated harvest trigger.'}
+          </p>
         </div>
       </div>
 
       {/* Cultivation Batch & Environmental Quality Index */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Cultivation Batch Details */}
-        <div className="glass-card p-5">
-          <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-            <Calendar size={20} className="text-emerald" />
-            <span>Active Cultivation Batch Details</span>
-          </h3>
-
-          <div className="space-y-3">
-            <div className="flex justify-between py-2 border-b border-subtle">
-              <span className="text-muted text-sm">Mushroom Variety</span>
-              <span className="font-semibold text-sm">Oyster Mushroom (Pleurotus ostreatus)</span>
-            </div>
-            <div className="flex justify-between py-2 border-b border-subtle">
-              <span className="text-muted text-sm">Spawn Inoculation Date</span>
-              <span className="font-mono text-sm font-semibold">{farmMetrics.spawnDate}</span>
-            </div>
-            <div className="flex justify-between py-2 border-b border-subtle">
-              <span className="text-muted text-sm">Current Growth Phase</span>
-              <span className="badge badge-healthy">{farmMetrics.currentGrowthPhase}</span>
-            </div>
-            <div className="flex justify-between py-2 border-b border-subtle">
-              <span className="text-muted text-sm">Completed Harvest Sweeps</span>
-              <span className="font-mono text-sm font-bold text-emerald">{farmMetrics.totalHarvests} flushes</span>
-            </div>
-            <div className="flex justify-between py-2">
-              <span className="text-muted text-sm">Automated Microcontroller</span>
-              <span className="font-mono text-xs">Arduino Uno (HC-05 Link)</span>
-            </div>
+        <div className="glass-card p-6 border-card">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <Calendar size={18} className="text-emerald" />
+              <span>Active Cultivation Batch Profile</span>
+            </h3>
+            <Link to="/settings" className="btn btn-secondary btn-sm text-xs">
+              <Sliders size={13} className="text-emerald" />
+              <span>Switch Species</span>
+            </Link>
           </div>
+
+          {(() => {
+            const currentSpeciesName = settings.mushroomSpecies || 'Oyster Mushroom (Pleurotus ostreatus)';
+            const matchedSpecies = Object.values(MUSHROOM_SPECIES).find(s =>
+              currentSpeciesName.toLowerCase().includes(s.short.toLowerCase()) ||
+              s.name.toLowerCase().includes(currentSpeciesName.toLowerCase())
+            ) || MUSHROOM_SPECIES.oyster_pearl;
+
+            return (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="p-3 rounded-xl bg-surface-elevated border border-subtle sm:col-span-2 flex items-center gap-3">
+                  <span className="text-3xl p-2 bg-emerald-500/10 rounded-xl border border-emerald-500/20">{matchedSpecies.icon}</span>
+                  <div>
+                    <span className="text-[11px] uppercase font-bold text-dim block">Active Cultivar Variety</span>
+                    <strong className="text-sm font-bold text-white block mt-0.5">{matchedSpecies.name}</strong>
+                    <span className="text-[11px] text-emerald font-mono">
+                      Target: {settings.tempMin || matchedSpecies.tempMin}–{settings.tempMax || matchedSpecies.tempMax}°C • {settings.humidityMin || matchedSpecies.humidityMin}–{settings.humidityMax || matchedSpecies.humidityMax}% RH
+                    </span>
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-xl bg-surface-elevated border border-subtle">
+                  <span className="text-[11px] uppercase font-bold text-dim block">Inoculation Date</span>
+                  <strong className="text-sm font-mono text-emerald block mt-0.5">{farmMetrics.spawnDate}</strong>
+                </div>
+
+                <div className="p-3 rounded-xl bg-surface-elevated border border-subtle">
+                  <span className="text-[11px] uppercase font-bold text-dim block">Flush Cycle Duration</span>
+                  <strong className="text-sm font-mono text-cyan block mt-0.5">~{matchedSpecies.fruitingDays || 4} Days / Flush</strong>
+                </div>
+
+                <div className="p-3 rounded-xl bg-surface-elevated border border-subtle sm:col-span-2">
+                  <span className="text-[11px] uppercase font-bold text-dim block">Substrate Medium Formulation</span>
+                  <strong className="text-xs text-white block mt-0.5">{matchedSpecies.substrate}</strong>
+                </div>
+
+                <div className="p-3 rounded-xl bg-surface-elevated border border-subtle sm:col-span-2">
+                  <span className="text-[11px] uppercase font-bold text-dim block">Physical Microcontroller Closed-Loop Controller</span>
+                  <div className="flex items-center justify-between mt-1">
+                    <span className="text-xs font-mono text-white">Arduino Uno ATmega328P (9600 Baud HC-05)</span>
+                    <span className="badge badge-healthy btn-sm font-mono">AUTONOMOUS</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
         </div>
 
         {/* Environmental Quality Scoring */}
-        <div className="glass-card p-5">
-          <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-            <TrendingUp size={20} className="text-emerald" />
-            <span>Environmental Stability Score</span>
+        <div className="glass-card p-6 border-card">
+          <h3 className="text-base font-bold text-white mb-4 flex items-center gap-2">
+            <TrendingUp size={18} className="text-emerald" />
+            <span>Environmental Stability Index</span>
           </h3>
 
-          <div className="flex items-center gap-6 mb-6">
+          <div className="flex items-center gap-6 mb-5">
             <div className="relative flex items-center justify-center">
-              <div className="w-24 h-24 rounded-full border-4 border-emerald flex flex-col items-center justify-center shadow-glow">
+              <div className="w-24 h-24 rounded-full border-4 border-emerald flex flex-col items-center justify-center shadow-glow-emerald bg-emerald-500/10">
                 <span className="text-3xl font-extrabold font-heading text-white">96</span>
-                <span className="text-[10px] text-muted uppercase font-bold">/ 100</span>
+                <span className="text-[10px] text-emerald uppercase font-bold">/ 100</span>
               </div>
             </div>
 
             <div>
-              <h4 className="font-bold text-emerald text-base">Optimal Cultivation Microclimate</h4>
+              <h4 className="font-bold text-emerald text-base">Optimal Microclimate Stability</h4>
               <p className="text-xs text-muted mt-1 leading-relaxed">
-                Temperature (25.4°C) and relative humidity (82.5%) are aligned with optimum fruiting curve for Oyster mushrooms.
+                Chamber temperature ({sensorData.temperature || 25.4}°C) and relative humidity ({sensorData.humidity || 82.5}%) are perfectly aligned with optimal Oyster mushroom yield curves.
               </p>
             </div>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-3">
             <div>
               <div className="flex justify-between text-xs font-semibold mb-1">
-                <span>Thermal Stability (20-26°C target)</span>
-                <span className="text-emerald font-mono">98%</span>
+                <span className="text-muted">Thermal Stability Target (18–26°C)</span>
+                <span className="text-emerald font-mono font-bold">98%</span>
               </div>
-              <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
-                <div className="h-full bg-emerald rounded-full" style={{ width: '98%' }} />
+              <div className="h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500" style={{ width: '98%' }} />
               </div>
             </div>
 
             <div>
               <div className="flex justify-between text-xs font-semibold mb-1">
-                <span>Hydration Saturation (80-95% target)</span>
-                <span className="text-emerald font-mono">95%</span>
+                <span className="text-muted">Hydration Saturation Target (80–95% RH)</span>
+                <span className="text-emerald font-mono font-bold">95%</span>
               </div>
-              <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
-                <div className="h-full bg-emerald rounded-full" style={{ width: '95%' }} />
+              <div className="h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                <div className="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 rounded-full transition-all duration-500" style={{ width: '95%' }} />
               </div>
             </div>
 
             <div>
               <div className="flex justify-between text-xs font-semibold mb-1">
-                <span>Cap Color Spectral Uniformity</span>
-                <span className="text-emerald font-mono">96%</span>
+                <span className="text-muted">Cap Spectral Pigment Uniformity</span>
+                <span className="text-emerald font-mono font-bold">96%</span>
               </div>
-              <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
-                <div className="h-full bg-emerald rounded-full" style={{ width: '96%' }} />
+              <div className="h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                <div className="h-full bg-gradient-to-r from-emerald-500 to-amber-400 rounded-full transition-all duration-500" style={{ width: '96%' }} />
               </div>
             </div>
           </div>
