@@ -8,21 +8,23 @@ import {
   Settings
 } from 'lucide-react';
 import { useTelemetry } from '../context/TelemetryContext';
+import { useLanguage } from '../context/LanguageContext';
 
 const BottomNav = () => {
   const { activeAlerts } = useTelemetry();
+  const { t } = useLanguage();
 
   const navItems = [
-    { to: '/', label: 'Home', icon: LayoutDashboard },
-    { to: '/monitoring', label: 'Monitoring', icon: Activity },
-    { to: '/history', label: 'History', icon: History },
+    { to: '/', label: t('nav.home', 'Home'), icon: LayoutDashboard },
+    { to: '/monitoring', label: t('nav.monitoring', 'Monitoring'), icon: Activity },
+    { to: '/history', label: t('nav.history', 'History'), icon: History },
     {
       to: '/alerts',
-      label: 'Alerts',
+      label: t('nav.alerts', 'Alerts'),
       icon: AlertTriangle,
       badge: activeAlerts.length > 0 ? activeAlerts.length : null
     },
-    { to: '/settings', label: 'Settings', icon: Settings }
+    { to: '/settings', label: t('nav.settings', 'Settings'), icon: Settings }
   ];
 
   return (
@@ -54,3 +56,4 @@ const BottomNav = () => {
 };
 
 export default BottomNav;
+

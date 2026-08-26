@@ -1,5 +1,6 @@
 import React from 'react';
-import { Eye, AlertTriangle, CheckCircle2, ShieldAlert, Sparkles, Info, ShieldCheck } from 'lucide-react';
+import { Eye, AlertTriangle, ShieldAlert, Sparkles, Info, ShieldCheck } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 const MushroomHealthCard = ({
   health = 'HEALTHY',
@@ -8,6 +9,8 @@ const MushroomHealthCard = ({
   blue = 170,
   isOffline = false
 }) => {
+  const { t } = useLanguage();
+
   // Normalize health status
   const normalizedHealth = String(health).toUpperCase();
   const isHealthy = normalizedHealth === 'HEALTHY' || normalizedHealth === 'GOOD' || normalizedHealth === 'NORMAL';
@@ -15,29 +18,29 @@ const MushroomHealthCard = ({
   const isDisease = normalizedHealth.includes('DISEASE') || normalizedHealth === 'CRITICAL';
 
   let statusKey = 'healthy';
-  let badgeText = 'HEALTHY';
+  let badgeText = t('common.healthy', 'HEALTHY');
   let badgeClass = 'badge-healthy';
   let HealthIcon = ShieldCheck;
-  let statusSummary = 'Color profile matches optimal mycelium and pinhead pigmentation curves. Healthy tissue growth confirmed.';
+  let statusSummary = t('sensors.healthGoodMsg', 'Color profile matches optimal mycelium and pinhead pigmentation curves. Healthy tissue growth confirmed.');
 
   if (isOffline) {
     statusKey = 'offline';
-    badgeText = 'DATA OFFLINE';
+    badgeText = t('common.offline', 'DATA OFFLINE');
     badgeClass = 'badge-offline';
     HealthIcon = Info;
-    statusSummary = 'Waiting for spectral sensor packet stream from Arduino...';
+    statusSummary = t('sensors.healthOfflineMsg', 'Waiting for spectral sensor packet stream from Arduino...');
   } else if (isDisease) {
     statusKey = 'disease';
-    badgeText = 'DISEASE SUSPECTED';
+    badgeText = t('common.disease', 'DISEASE SUSPECTED');
     badgeClass = 'badge-critical';
     HealthIcon = ShieldAlert;
-    statusSummary = 'Spectral reflectance deviates significantly from baseline. Possible bacterial blotch or discoloration detected.';
+    statusSummary = t('sensors.healthDiseaseMsg', 'Spectral reflectance deviates significantly from baseline. Possible bacterial blotch or discoloration detected.');
   } else if (isWarning) {
     statusKey = 'warning';
-    badgeText = 'WARNING';
+    badgeText = t('common.warning', 'WARNING');
     badgeClass = 'badge-warning';
     HealthIcon = AlertTriangle;
-    statusSummary = 'Mild color shift detected on cap surface. May indicate moisture stress or localized discoloration.';
+    statusSummary = t('sensors.healthWarnMsg', 'Mild color shift detected on cap surface. May indicate moisture stress or localized discoloration.');
   }
 
   const rgbColorString = `rgb(${red}, ${green}, ${blue})`;
@@ -49,7 +52,7 @@ const MushroomHealthCard = ({
           <div className="sensor-icon-circle icon-color">
             <Eye size={20} />
           </div>
-          <span className="font-heading tracking-wider">Mushroom Spectral Health Indication</span>
+          <span className="font-heading tracking-wider">{t('sensors.spectralHealth', 'Mushroom Spectral Health Indication')}</span>
         </div>
         <span className={`badge ${badgeClass}`}>
           <HealthIcon size={14} />
@@ -75,9 +78,9 @@ const MushroomHealthCard = ({
               <Sparkles size={16} className="text-white/60" />
             </div>
             <div className="swatch-meta">
-              <span className="swatch-label">Measured Color</span>
+              <span className="swatch-label">{t('sensors.measuredColor', 'Measured Color')}</span>
               <span className="swatch-hex font-mono">
-                {isOffline ? 'OFFLINE' : `RGB(${red}, ${green}, ${blue})`}
+                {isOffline ? t('common.offline', 'OFFLINE') : `RGB(${red}, ${green}, ${blue})`}
               </span>
             </div>
           </div>
@@ -85,10 +88,10 @@ const MushroomHealthCard = ({
           <div className="health-status-details">
             <div className="health-primary-badge">
               <span className={`health-title-text text-${statusKey}`}>
-                {isOffline ? 'SENSOR STANDBY' : badgeText}
+                {isOffline ? t('dashboard.linkStandby', 'SENSOR STANDBY') : badgeText}
               </span>
               <span className="health-sublabel flex items-center gap-1 mt-0.5">
-                <Sparkles size={12} className="text-emerald" /> Color-based health indication
+                <Sparkles size={12} className="text-emerald" /> {t('sensors.colorHealthIndication', 'Color-based health indication')}
               </span>
             </div>
             <p className="health-summary-text">{statusSummary}</p>
@@ -99,7 +102,7 @@ const MushroomHealthCard = ({
         <div className="rgb-channels-grid">
           <div className="rgb-channel-box">
             <div className="rgb-channel-header font-mono">
-              <span className="text-rose font-bold">RED (R)</span>
+              <span className="text-rose font-bold">{t('sensors.redChannel', 'RED (R)')}</span>
               <span className="text-sm font-extrabold text-white">{isOffline ? '--' : red}</span>
             </div>
             <div className="rgb-meter-track">
@@ -112,7 +115,7 @@ const MushroomHealthCard = ({
 
           <div className="rgb-channel-box">
             <div className="rgb-channel-header font-mono">
-              <span className="text-emerald font-bold">GREEN (G)</span>
+              <span className="text-emerald font-bold">{t('sensors.greenChannel', 'GREEN (G)')}</span>
               <span className="text-sm font-extrabold text-white">{isOffline ? '--' : green}</span>
             </div>
             <div className="rgb-meter-track">
@@ -125,7 +128,7 @@ const MushroomHealthCard = ({
 
           <div className="rgb-channel-box">
             <div className="rgb-channel-header font-mono">
-              <span className="text-cyan font-bold">BLUE (B)</span>
+              <span className="text-cyan font-bold">{t('sensors.blueChannel', 'BLUE (B)')}</span>
               <span className="text-sm font-extrabold text-white">{isOffline ? '--' : blue}</span>
             </div>
             <div className="rgb-meter-track">
@@ -141,17 +144,18 @@ const MushroomHealthCard = ({
         <div className="health-disclaimer-box">
           <Info size={15} className="text-emerald shrink-0 mt-0.5" />
           <p className="text-xs text-muted leading-relaxed">
-            <strong>Scientific Calibration Notice:</strong> This metric is a <em>color-based health indication</em> derived from TCS3200 photodiode reflection. It serves as an early-warning cultivation indicator and is not a clinical diagnosis. Thresholds are customizable in Settings.
+            <strong>{t('sensors.scientificNoticeTitle', 'Scientific Calibration Notice:')}</strong> {t('sensors.scientificNoticeBody', 'This metric is a color-based health indication derived from TCS3200 photodiode reflection. It serves as an early-warning cultivation indicator and is not a clinical diagnosis.')}
           </p>
         </div>
       </div>
 
       <div className="sensor-card-footer font-mono text-[11px]">
-        <span>Sensor: TCS3200 RGB Spectral Photodiode</span>
-        <span className="text-emerald">Species: Oyster Mushroom</span>
+        <span>{t('sensors.sensorModel', 'Sensor: TCS3200 RGB Spectral Photodiode')}</span>
+        <span className="text-emerald">{t('sensors.speciesModel', 'Species: Oyster Mushroom')}</span>
       </div>
     </div>
   );
 };
 
 export default MushroomHealthCard;
+

@@ -4,16 +4,24 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { ThemeProvider } from './context/ThemeContext';
 import { TelemetryProvider } from './context/TelemetryContext';
+import { LanguageProvider } from './context/LanguageContext';
+import { PwaProvider } from './context/PwaContext';
 import './index.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
       <ThemeProvider>
-        <TelemetryProvider>
-          <App />
-        </TelemetryProvider>
+        <LanguageProvider>
+          <TelemetryProvider>
+            <PwaProvider>
+              <App />
+            </PwaProvider>
+          </TelemetryProvider>
+        </LanguageProvider>
       </ThemeProvider>
     </BrowserRouter>
   </React.StrictMode>
 );
+
+

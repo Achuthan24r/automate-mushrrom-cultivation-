@@ -1,40 +1,42 @@
 import React from 'react';
-import { Thermometer, Droplets, ArrowUpRight, ArrowDownRight, AlertCircle, Sparkles, Compass } from 'lucide-react';
+import { Thermometer, Droplets, AlertCircle, Sparkles } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 const SensorCard = ({ type = 'temperature', value, unit = '°C', minTarget = 18, maxTarget = 26, isOffline = false }) => {
+  const { t } = useLanguage();
   const isTemp = type === 'temperature';
   const Icon = isTemp ? Thermometer : Droplets;
-  const title = isTemp ? 'Temperature' : 'Relative Humidity';
+  const title = isTemp ? t('sensors.temperature', 'Temperature') : t('sensors.humidity', 'Relative Humidity');
 
   // Evaluate status
   let status = 'healthy';
-  let statusLabel = 'OPTIMAL';
+  let statusLabel = t('common.optimal', 'OPTIMAL');
 
   if (isOffline) {
     status = 'offline';
-    statusLabel = 'DATA OFFLINE';
+    statusLabel = t('common.offline', 'DATA OFFLINE');
   } else if (isTemp) {
     if (value > 28.5) {
       status = 'critical';
-      statusLabel = 'CRITICAL HIGH';
+      statusLabel = t('common.critical', 'CRITICAL HIGH');
     } else if (value > 26.0 || value < 18.0) {
       status = 'warning';
-      statusLabel = value > 26.0 ? 'ELEVATED' : 'LOW';
+      statusLabel = value > 26.0 ? t('common.elevated', 'ELEVATED') : t('common.low', 'LOW');
     } else {
       status = 'healthy';
-      statusLabel = 'OPTIMAL';
+      statusLabel = t('common.optimal', 'OPTIMAL');
     }
   } else {
     // Humidity
     if (value < 70.0) {
       status = 'critical';
-      statusLabel = 'CRITICAL LOW';
+      statusLabel = t('common.critical', 'CRITICAL LOW');
     } else if (value < 80.0 || value > 96.0) {
       status = 'warning';
-      statusLabel = value < 80.0 ? 'LOW' : 'HIGH';
+      statusLabel = value < 80.0 ? t('common.low', 'LOW') : t('common.high', 'HIGH');
     } else {
       status = 'healthy';
-      statusLabel = 'OPTIMAL';
+      statusLabel = t('common.optimal', 'OPTIMAL');
     }
   }
 
@@ -69,7 +71,7 @@ const SensorCard = ({ type = 'temperature', value, unit = '°C', minTarget = 18,
           <div className="sensor-offline-placeholder py-3">
             <div className="sensor-value-large text-dim">--.- <span className="sensor-unit">{unit}</span></div>
             <span className="text-xs text-rose font-semibold flex items-center gap-1.5 mt-1">
-              <AlertCircle size={14} /> Hardware Link Standby
+              <AlertCircle size={14} /> {t('dashboard.linkStandby', 'Hardware Link Standby')}
             </span>
           </div>
         ) : (
@@ -108,8 +110,8 @@ const SensorCard = ({ type = 'temperature', value, unit = '°C', minTarget = 18,
             </div>
 
             <div className="sensor-range-labels font-mono">
-              <span>Ideal: {minTarget}{unit} – {maxTarget}{unit}</span>
-              <span className="text-emerald font-semibold">{normalizedPercent.toFixed(0)}% gauge</span>
+              <span>{t('sensors.idealRange', 'Ideal')}: {minTarget}{unit} – {maxTarget}{unit}</span>
+              <span className="text-emerald font-semibold">{normalizedPercent.toFixed(0)}% {t('sensors.gauge', 'gauge')}</span>
             </div>
           </>
         )}
@@ -117,10 +119,10 @@ const SensorCard = ({ type = 'temperature', value, unit = '°C', minTarget = 18,
 
       <div className="sensor-card-footer font-mono text-[11px]">
         <span className="text-muted">
-          {isTemp ? 'DHT22 Thermal Probe' : 'DHT22 Capacitive RH'}
+          {isTemp ? t('sensors.thermalProbe', 'DHT22 Thermal Probe') : t('sensors.capacitiveRh', 'DHT22 Capacitive RH')}
         </span>
         <span className="text-emerald flex items-center gap-1 font-bold">
-          <Sparkles size={11} /> 2.0s Live
+          <Sparkles size={11} /> {t('sensors.liveRate', '2.0s Live')}
         </span>
       </div>
     </div>
@@ -128,3 +130,4 @@ const SensorCard = ({ type = 'temperature', value, unit = '°C', minTarget = 18,
 };
 
 export default SensorCard;
+

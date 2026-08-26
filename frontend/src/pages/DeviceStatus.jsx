@@ -1,22 +1,13 @@
 import React, { useState } from 'react';
 import { useTelemetry } from '../context/TelemetryContext';
+import { useLanguage } from '../context/LanguageContext';
 import {
   Cpu,
-  Bluetooth,
-  Thermometer,
-  Droplets,
-  Eye,
-  Waves,
-  Wind,
-  Cog,
   Terminal,
   Copy,
   Trash2,
-  CheckCircle2,
-  AlertTriangle,
   Play,
   Pause,
-  RefreshCw,
   Send
 } from 'lucide-react';
 
@@ -29,6 +20,7 @@ const DeviceStatus = () => {
     injectRawPacket,
     isDataOffline
   } = useTelemetry();
+  const { t } = useLanguage();
 
   const [customPacket, setCustomPacket] = useState('TEMP:26.0,HUM:84.0,SPRAY:OFF,FAN:OFF,MOTOR:OFF,HEALTH:GOOD,RED:180,GREEN:175,BLUE:170');
   const [isTerminalPaused, setIsTerminalPaused] = useState(false);
@@ -36,78 +28,78 @@ const DeviceStatus = () => {
 
   const isOnline = !isDataOffline;
 
-  // Diagnostic items required by Section 12
+  // Diagnostic items
   const hardwareItems = [
     {
       id: 'arduino',
-      name: 'Arduino Microcontroller',
+      name: t('deviceStatus.arduinoMicrocontroller', 'Arduino Microcontroller'),
       model: 'Arduino Uno ATmega328P',
-      status: isOnline ? 'CONNECTED' : 'DISCONNECTED',
+      status: isOnline ? t('common.connected', 'CONNECTED') : t('common.disconnected', 'DISCONNECTED'),
       statusColor: isOnline ? 'healthy' : 'critical',
-      role: 'Physical Automation & Closed-Loop Controller',
+      role: t('farmOverview.microcontrollerUnit', 'Physical Automation & Closed-Loop Controller'),
       pin: 'USB-Serial / UART'
     },
     {
       id: 'bluetooth',
-      name: 'Bluetooth Wireless Transceiver',
+      name: t('deviceStatus.bluetoothModule', 'Bluetooth Wireless Transceiver'),
       model: 'HC-05 / HC-06 Module',
-      status: deviceStatus.bluetoothStatus,
+      status: deviceStatus.bluetoothStatus === 'CONNECTED' ? t('common.connected', 'CONNECTED') : t('common.disconnected', 'DISCONNECTED'),
       statusColor: deviceStatus.bluetoothStatus === 'CONNECTED' ? 'healthy' : 'offline',
-      role: 'Wireless Serial Telemetry Bridge',
+      role: t('bluetooth.bridgeSubtitle', 'Wireless Serial Telemetry Bridge'),
       pin: 'RX:D2, TX:D3 (9600 Baud)'
     },
     {
       id: 'temp_sensor',
-      name: 'Temperature Sensor',
+      name: t('deviceStatus.tempSensor', 'Temperature Sensor'),
       model: 'DHT11 / DHT22 Digital Sensor',
-      status: isOnline ? 'ONLINE' : 'OFFLINE',
+      status: isOnline ? t('common.online', 'ONLINE') : t('common.offline', 'OFFLINE'),
       statusColor: isOnline ? 'healthy' : 'offline',
-      role: 'Chamber Temperature Monitor',
+      role: t('sensors.thermalProbe', 'Chamber Temperature Monitor'),
       pin: 'Data: D7'
     },
     {
       id: 'hum_sensor',
-      name: 'Humidity Sensor',
+      name: t('deviceStatus.humSensor', 'Humidity Sensor'),
       model: 'DHT Capacitive RH Sensor',
-      status: isOnline ? 'ONLINE' : 'OFFLINE',
+      status: isOnline ? t('common.online', 'ONLINE') : t('common.offline', 'OFFLINE'),
       statusColor: isOnline ? 'healthy' : 'offline',
-      role: 'Chamber Humidity Monitor',
+      role: t('sensors.capacitiveRh', 'Chamber Humidity Monitor'),
       pin: 'Data: D7'
     },
     {
       id: 'color_sensor',
-      name: 'Color Sensor',
+      name: t('deviceStatus.colorSensor', 'Color Sensor'),
       model: 'TCS3200 / TCS34725 RGB Sensor',
-      status: isOnline ? 'ONLINE' : 'OFFLINE',
+      status: isOnline ? t('common.online', 'ONLINE') : t('common.offline', 'OFFLINE'),
       statusColor: isOnline ? 'healthy' : 'offline',
-      role: 'Cap Pigmentation & Health Indication',
+      role: t('sensors.colorHealthIndication', 'Cap Pigmentation & Health Indication'),
       pin: 'S0:D9, S1:D10, S2:D11, S3:D12, OUT:D8'
     },
     {
       id: 'sprayer_relay',
-      name: 'Sprayer Actuator Relay',
+      name: t('deviceStatus.sprayerRelay', 'Sprayer Actuator Relay'),
       model: '5V Optocoupler Relay (Channel 1)',
-      status: isOnline ? (sensorData.sprayerStatus === 'ON' ? 'ACTIVE' : 'READY') : 'STANDBY',
-      statusColor: isOnline ? (sensorData.sprayerStatus === 'ON' ? 'healthy' : 'healthy') : 'offline',
-      role: 'Ultrasonic / Solenoid Water Sprayer',
+      status: isOnline ? (sensorData.sprayerStatus === 'ON' ? t('common.active', 'ACTIVE') : t('common.ready', 'READY')) : t('common.standby', 'STANDBY'),
+      statusColor: 'healthy',
+      role: t('sensors.hydrationSprayer', 'Ultrasonic / Solenoid Water Sprayer'),
       pin: 'Control: D4 (Active LOW)'
     },
     {
       id: 'fan_relay',
-      name: 'Fan Actuator Relay',
+      name: t('deviceStatus.fanRelay', 'Fan Actuator Relay'),
       model: '5V Optocoupler Relay (Channel 2)',
-      status: isOnline ? (sensorData.fanStatus === 'ON' ? 'ACTIVE' : 'READY') : 'STANDBY',
-      statusColor: isOnline ? (sensorData.fanStatus === 'ON' ? 'healthy' : 'healthy') : 'offline',
-      role: 'Air Circulation & Cooling Fan',
+      status: isOnline ? (sensorData.fanStatus === 'ON' ? t('common.active', 'ACTIVE') : t('common.ready', 'READY')) : t('common.standby', 'STANDBY'),
+      statusColor: 'healthy',
+      role: t('sensors.circulationFan', 'Air Circulation & Cooling Fan'),
       pin: 'Control: D5 (Active LOW)'
     },
     {
       id: 'motor_relay',
-      name: 'Collection Motor Driver',
+      name: t('deviceStatus.motorDriver', 'Collection Motor Driver'),
       model: '5V High-Current Relay / L298N',
-      status: isOnline ? (sensorData.motorStatus === 'ON' ? 'ACTIVE' : 'READY') : 'STANDBY',
+      status: isOnline ? (sensorData.motorStatus === 'ON' ? t('common.active', 'ACTIVE') : t('common.ready', 'READY')) : t('common.standby', 'STANDBY'),
       statusColor: isOnline ? (sensorData.motorStatus === 'ON' ? 'critical' : 'healthy') : 'offline',
-      role: 'Automated Mushroom Collection Sweep',
+      role: t('sensors.harvestMotor', 'Automated Mushroom Collection Sweep'),
       pin: 'Control: D6 (Active LOW)'
     }
   ];
@@ -130,14 +122,14 @@ const DeviceStatus = () => {
       <div className="mb-6">
         <div className="flex items-center gap-2">
           <Cpu className="text-emerald" size={28} />
-          <h1 className="text-2xl md:text-3xl font-extrabold">Hardware Diagnostics & Serial Terminal</h1>
+          <h1 className="text-2xl md:text-3xl font-extrabold">{t('deviceStatus.title', 'Hardware Diagnostics & Serial Terminal')}</h1>
         </div>
         <p className="text-muted text-sm mt-1">
-          Real-time hardware link status, sensor diagnostics, and live serial packet inspector.
+          {t('deviceStatus.subtitle', 'Real-time hardware link status, sensor diagnostics, and live serial packet inspector.')}
         </p>
       </div>
 
-      {/* Hardware Diagnostics Matrix required by Section 12 */}
+      {/* Hardware Diagnostics Matrix */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         {hardwareItems.map((item) => (
           <div key={item.id} className="glass-card p-4 flex flex-col justify-between">
@@ -154,7 +146,7 @@ const DeviceStatus = () => {
             </div>
 
             <div className="pt-2 border-t border-subtle flex justify-between text-[11px] font-mono text-dim">
-              <span>Pinout:</span>
+              <span>{t('deviceStatus.pinout', 'Pinout')}:</span>
               <span className="text-emerald font-semibold">{item.pin}</span>
             </div>
           </div>
@@ -166,7 +158,7 @@ const DeviceStatus = () => {
         <div className="glass-card-header">
           <div className="glass-card-title">
             <Terminal size={18} className="text-emerald" />
-            <span>HC-05 Serial Telemetry Terminal (Incoming Packet Stream)</span>
+            <span>{t('deviceStatus.terminalConsole', 'HC-05 Serial Telemetry Terminal (Incoming Packet Stream)')}</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -176,17 +168,17 @@ const DeviceStatus = () => {
               title={isTerminalPaused ? 'Resume Stream' : 'Pause Stream'}
             >
               {isTerminalPaused ? <Play size={14} className="text-emerald" /> : <Pause size={14} />}
-              <span>{isTerminalPaused ? 'Resume' : 'Pause'}</span>
+              <span>{isTerminalPaused ? t('common.resume', 'Resume') : t('common.pause', 'Pause')}</span>
             </button>
 
             <button className="btn btn-secondary btn-sm" onClick={handleCopyLogs} title="Copy Logs">
               <Copy size={14} />
-              <span>{copied ? 'Copied!' : 'Copy'}</span>
+              <span>{copied ? t('common.copied', 'Copied!') : t('common.copy', 'Copy')}</span>
             </button>
 
             <button className="btn btn-secondary btn-sm" onClick={clearSerialLogs} title="Clear Terminal">
               <Trash2 size={14} className="text-rose" />
-              <span>Clear</span>
+              <span>{t('deviceStatus.clear', 'Clear')}</span>
             </button>
           </div>
         </div>
@@ -195,7 +187,7 @@ const DeviceStatus = () => {
         <div className="serial-terminal-box">
           {serialLogs.length === 0 ? (
             <div className="terminal-empty-text">
-              Waiting for incoming serial packets from Arduino HC-05...
+              {t('deviceStatus.waitingPackets', 'Waiting for incoming serial packets from Arduino HC-05...')}
               <br />
               <span className="text-dim">Format: TEMP:25.4,HUM:82.5,SPRAY:OFF,FAN:ON,MOTOR:OFF,HEALTH:GOOD,RED:180,GREEN:175,BLUE:170</span>
             </div>
@@ -210,7 +202,7 @@ const DeviceStatus = () => {
           )}
         </div>
 
-        {/* Custom Packet Injector Form (Allows testing any custom raw string) */}
+        {/* Custom Packet Injector Form */}
         <form onSubmit={handleSendCustomPacket} className="mt-4 pt-4 border-t border-subtle flex flex-col sm:flex-row gap-2">
           <input
             type="text"
@@ -221,7 +213,7 @@ const DeviceStatus = () => {
           />
           <button type="submit" className="btn btn-primary btn-sm">
             <Send size={14} />
-            <span>Send Raw Packet</span>
+            <span>{t('deviceStatus.sendPacket', 'Send Raw Packet')}</span>
           </button>
         </form>
       </div>
@@ -230,3 +222,4 @@ const DeviceStatus = () => {
 };
 
 export default DeviceStatus;
+

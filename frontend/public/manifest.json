@@ -1,0 +1,69 @@
+{
+  "name": "MushroomGuard - Smart Mushroom Farm Automation",
+  "short_name": "MushroomGuard",
+  "description": "Real-Time Telemetry, Closed-Loop Automation & Spectral Health Monitoring for Mushroom Cultivation",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#060d09",
+  "theme_color": "#10b981",
+  "categories": ["productivity", "utilities", "agriculture"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Live Dashboard",
+      "short_name": "Dashboard",
+      "description": "View real-time telemetry and active actuators",
+      "url": "/",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Telemetry Monitoring",
+      "short_name": "Monitoring",
+      "description": "High-frequency packet stream buffer and charts",
+      "url": "/monitoring",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Historical Analytics",
+      "short_name": "History",
+      "description": "Analyze past cultivation records and export logs",
+      "url": "/history",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Bluetooth Manager",
+      "short_name": "Bluetooth",
+      "description": "Manage HC-05 wireless link and serial ports",
+      "url": "/bluetooth",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    }
+  ],
+  "screenshots": []
+}

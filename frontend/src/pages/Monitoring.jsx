@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useTelemetry } from '../context/TelemetryContext';
+import { useLanguage } from '../context/LanguageContext';
 import LiveSensorChart from '../charts/LiveSensorChart';
 import {
   Activity,
@@ -7,22 +8,13 @@ import {
   Droplets,
   Eye,
   Clock,
-  Waves,
-  Wind,
-  Cog,
-  ShieldCheck,
-  TrendingUp,
   Sliders,
-  Sparkles,
-  Layers,
-  Filter,
-  CheckCircle2,
-  AlertTriangle
+  Sparkles
 } from 'lucide-react';
 
 const Monitoring = () => {
   const { sensorData, liveHistory, settings, isDataOffline } = useTelemetry();
-  const [filterHealth, setFilterHealth] = useState('ALL');
+  const { t } = useLanguage();
 
   // Compute live statistics from rolling window
   const temps = liveHistory.map(d => Number(d.temperature)).filter(v => !isNaN(v));
@@ -67,9 +59,9 @@ const Monitoring = () => {
               <Activity size={22} />
             </div>
             <div>
-              <h1 className="text-2xl md:text-3xl font-extrabold font-heading text-white">Live Telemetry & Stream Buffer</h1>
+              <h1 className="text-2xl md:text-3xl font-extrabold font-heading text-white">{t('monitoring.title', 'Live Telemetry & Stream Buffer')}</h1>
               <p className="text-muted text-sm mt-0.5">
-                High-frequency rolling environmental data streams, dynamic threshold statistics, and closed-loop relay matrix.
+                {t('monitoring.subtitle', 'High-frequency rolling environmental data streams, dynamic threshold statistics, and closed-loop relay matrix.')}
               </p>
             </div>
           </div>
@@ -78,7 +70,7 @@ const Monitoring = () => {
         <div className="flex items-center gap-2">
           <span className={`badge ${isDataOffline ? 'badge-offline' : 'badge-healthy'}`}>
             <span className={`status-dot ${isDataOffline ? 'offline' : 'healthy pulse'}`} />
-            {isDataOffline ? 'DATA OFFLINE' : '2.0s REAL-TIME STREAM'}
+            {isDataOffline ? t('nav.dataOffline', 'DATA OFFLINE') : t('dashboard.realTimeStream', '2.0s REAL-TIME STREAM')}
           </span>
         </div>
       </div>
@@ -93,7 +85,7 @@ const Monitoring = () => {
         {/* Temperature Stats */}
         <div className="glass-card p-5 border-card">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-muted uppercase tracking-wider">Temperature Window</span>
+            <span className="text-xs font-semibold text-muted uppercase tracking-wider">{t('monitoring.tempWindow', 'Temperature Window')}</span>
             <div className="w-7 h-7 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber">
               <Thermometer size={16} />
             </div>
@@ -103,15 +95,15 @@ const Monitoring = () => {
           </div>
           <div className="grid grid-cols-3 gap-2 text-xs pt-3 border-t border-subtle">
             <div className="bg-surface-elevated p-2 rounded-lg border border-subtle">
-              <span className="text-muted block text-[10px] uppercase font-bold">MIN</span>
+              <span className="text-muted block text-[10px] uppercase font-bold">{t('monitoring.min', 'MIN')}</span>
               <span className={`font-mono font-bold text-xs ${getTempColorClass(minTemp)}`}>{minTemp}°C</span>
             </div>
             <div className="bg-surface-elevated p-2 rounded-lg border border-subtle">
-              <span className="text-muted block text-[10px] uppercase font-bold">AVG</span>
+              <span className="text-muted block text-[10px] uppercase font-bold">{t('monitoring.avg', 'AVG')}</span>
               <span className={`font-mono font-bold text-xs ${getTempColorClass(avgTemp)}`}>{avgTemp}°C</span>
             </div>
             <div className="bg-surface-elevated p-2 rounded-lg border border-subtle">
-              <span className="text-muted block text-[10px] uppercase font-bold">MAX</span>
+              <span className="text-muted block text-[10px] uppercase font-bold">{t('monitoring.max', 'MAX')}</span>
               <span className={`font-mono font-bold text-xs ${getTempColorClass(maxTemp)}`}>{maxTemp}°C</span>
             </div>
           </div>
@@ -120,7 +112,7 @@ const Monitoring = () => {
         {/* Humidity Stats */}
         <div className="glass-card p-5 border-card">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-muted uppercase tracking-wider">Humidity Window</span>
+            <span className="text-xs font-semibold text-muted uppercase tracking-wider">{t('monitoring.humidityWindow', 'Humidity Window')}</span>
             <div className="w-7 h-7 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald">
               <Droplets size={16} />
             </div>
@@ -130,15 +122,15 @@ const Monitoring = () => {
           </div>
           <div className="grid grid-cols-3 gap-2 text-xs pt-3 border-t border-subtle">
             <div className="bg-surface-elevated p-2 rounded-lg border border-subtle">
-              <span className="text-muted block text-[10px] uppercase font-bold">MIN</span>
+              <span className="text-muted block text-[10px] uppercase font-bold">{t('monitoring.min', 'MIN')}</span>
               <span className={`font-mono font-bold text-xs ${getHumColorClass(minHum)}`}>{minHum}%</span>
             </div>
             <div className="bg-surface-elevated p-2 rounded-lg border border-subtle">
-              <span className="text-muted block text-[10px] uppercase font-bold">AVG</span>
+              <span className="text-muted block text-[10px] uppercase font-bold">{t('monitoring.avg', 'AVG')}</span>
               <span className={`font-mono font-bold text-xs ${getHumColorClass(avgHum)}`}>{avgHum}%</span>
             </div>
             <div className="bg-surface-elevated p-2 rounded-lg border border-subtle">
-              <span className="text-muted block text-[10px] uppercase font-bold">MAX</span>
+              <span className="text-muted block text-[10px] uppercase font-bold">{t('monitoring.max', 'MAX')}</span>
               <span className={`font-mono font-bold text-xs ${getHumColorClass(maxHum)}`}>{maxHum}%</span>
             </div>
           </div>
@@ -147,7 +139,7 @@ const Monitoring = () => {
         {/* Color Sensor Telemetry */}
         <div className="glass-card p-5 border-card">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-muted uppercase tracking-wider">Spectral Color RGB</span>
+            <span className="text-xs font-semibold text-muted uppercase tracking-wider">{t('monitoring.spectralWindow', 'Spectral Color RGB')}</span>
             <div className="w-7 h-7 rounded-lg bg-cyan-500/10 flex items-center justify-center text-cyan">
               <Eye size={16} />
             </div>
@@ -162,12 +154,12 @@ const Monitoring = () => {
             </span>
           </div>
           <div className="text-xs text-muted pt-3 border-t border-subtle flex items-center justify-between">
-            <span>Health Status:</span>
+            <span>{t('history.healthCol', 'Health Status')}:</span>
             <span className={`badge ${
               sensorData.mushroomHealth === 'DISEASE' ? 'badge-critical' :
               sensorData.mushroomHealth === 'WARNING' ? 'badge-warning' : 'badge-healthy'
             } btn-sm font-bold`}>
-              {sensorData.mushroomHealth || 'HEALTHY'}
+              {sensorData.mushroomHealth || t('common.healthy', 'HEALTHY')}
             </span>
           </div>
         </div>
@@ -175,25 +167,25 @@ const Monitoring = () => {
         {/* Actuators Summary */}
         <div className="glass-card p-5 border-card">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold text-muted uppercase tracking-wider">Actuator States</span>
+            <span className="text-xs font-semibold text-muted uppercase tracking-wider">{t('monitoring.actuatorMatrix', 'Actuator States')}</span>
             <div className="w-7 h-7 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-400">
               <Sliders size={16} />
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-1.5 mb-3">
             <span className={`badge btn-sm ${sensorData.sprayerStatus === 'ON' ? 'badge-on' : 'badge-off'}`}>
-              Spray: {sensorData.sprayerStatus}
+              {t('history.sprayerCol', 'Spray')}: {sensorData.sprayerStatus}
             </span>
             <span className={`badge btn-sm ${sensorData.fanStatus === 'ON' ? 'badge-on' : 'badge-off'}`}>
-              Fan: {sensorData.fanStatus}
+              {t('history.fanCol', 'Fan')}: {sensorData.fanStatus}
             </span>
             <span className={`badge btn-sm ${sensorData.motorStatus === 'ON' ? 'badge-critical' : 'badge-off'}`}>
-              Motor: {sensorData.motorStatus}
+              {t('history.motorCol', 'Motor')}: {sensorData.motorStatus}
             </span>
           </div>
           <div className="text-xs text-muted pt-3 border-t border-subtle flex items-center justify-between">
-            <span>Mode:</span>
-            <strong className="text-emerald font-mono">Autonomous 5V Relays</strong>
+            <span>{t('common.status', 'Mode')}:</span>
+            <strong className="text-emerald font-mono">{t('sensors.autonomousClosedLoop', 'Autonomous 5V Relays')}</strong>
           </div>
         </div>
       </div>
@@ -203,11 +195,11 @@ const Monitoring = () => {
         <div className="glass-card-header flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="glass-card-title flex items-center gap-2">
             <Clock size={18} className="text-emerald" />
-            <span className="font-heading font-bold text-white">Live Rolling Packet Stream Buffer</span>
+            <span className="font-heading font-bold text-white">{t('deviceStatus.terminalConsole', 'Live Rolling Packet Stream Buffer')}</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="text-xs text-dim font-mono">
-              {liveHistory.length} Packets Buffered
+              {liveHistory.length} Packets
             </span>
           </div>
         </div>
@@ -216,14 +208,14 @@ const Monitoring = () => {
           <table className="w-full text-left text-sm border-collapse">
             <thead>
               <tr className="border-b border-subtle bg-surface-elevated/60 text-xs text-muted uppercase font-semibold">
-                <th className="py-3 px-4">Timestamp</th>
-                <th className="py-3 px-4">Temperature</th>
-                <th className="py-3 px-4">Humidity</th>
-                <th className="py-3 px-4">Color RGB</th>
-                <th className="py-3 px-4">Health Indication</th>
-                <th className="py-3 px-4">Sprayer (D4)</th>
-                <th className="py-3 px-4">Fan (D5)</th>
-                <th className="py-3 px-4">Motor (D6)</th>
+                <th className="py-3 px-4">{t('history.timestampCol', 'Timestamp')}</th>
+                <th className="py-3 px-4">{t('history.tempCol', 'Temperature')}</th>
+                <th className="py-3 px-4">{t('history.humCol', 'Humidity')}</th>
+                <th className="py-3 px-4">{t('history.spectralCol', 'Color RGB')}</th>
+                <th className="py-3 px-4">{t('history.healthCol', 'Health Indication')}</th>
+                <th className="py-3 px-4">{t('history.sprayerCol', 'Sprayer (D4)')}</th>
+                <th className="py-3 px-4">{t('history.fanCol', 'Fan (D5)')}</th>
+                <th className="py-3 px-4">{t('history.motorCol', 'Motor (D6)')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-subtle font-mono text-xs">
@@ -231,7 +223,7 @@ const Monitoring = () => {
                 <tr>
                   <td colSpan={8} className="text-center py-8 text-muted font-sans">
                     <Sparkles className="mx-auto mb-2 text-emerald animate-pulse" size={24} />
-                    Waiting for incoming hardware packets from Arduino HC-05...
+                    {t('sensors.healthOfflineMsg', 'Waiting for incoming hardware packets from Arduino HC-05...')}
                   </td>
                 </tr>
               ) : (
@@ -288,3 +280,4 @@ const Monitoring = () => {
 };
 
 export default Monitoring;
+

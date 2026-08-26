@@ -5,11 +5,9 @@ import {
   Check,
   Cpu,
   Download,
-  Terminal,
-  Layers,
-  Sparkles,
-  HelpCircle
+  Terminal
 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 const arduinoCode = `/*
   =============================================================================
@@ -82,6 +80,7 @@ void loop() {
 }`;
 
 const ArduinoFirmware = () => {
+  const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
@@ -106,21 +105,21 @@ const ArduinoFirmware = () => {
         <div>
           <div className="flex items-center gap-2">
             <FileCode2 className="text-emerald" size={28} />
-            <h1 className="text-2xl md:text-3xl font-extrabold">Arduino Firmware & Hardware Schematic</h1>
+            <h1 className="text-2xl md:text-3xl font-extrabold">{t('firmware.title', 'Arduino Firmware & Hardware Schematic')}</h1>
           </div>
           <p className="text-muted text-sm mt-1">
-            Complete Arduino C++ sketch and circuit wiring schematics ready for flashing.
+            {t('firmware.subtitle', 'Complete Arduino C++ sketch and circuit wiring schematics ready for flashing.')}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <button className="btn btn-primary btn-sm" onClick={handleCopy}>
             {copied ? <Check size={15} /> : <Copy size={15} />}
-            <span>{copied ? 'Code Copied!' : 'Copy Sketch'}</span>
+            <span>{copied ? t('common.copied', 'Code Copied!') : t('firmware.copySketch', 'Copy Sketch')}</span>
           </button>
           <button className="btn btn-secondary btn-sm" onClick={handleDownload}>
             <Download size={15} className="text-emerald" />
-            <span>Download .ino</span>
+            <span>{t('firmware.downloadIno', 'Download .ino')}</span>
           </button>
         </div>
       </div>
@@ -129,17 +128,17 @@ const ArduinoFirmware = () => {
       <div className="glass-card mb-6 p-5">
         <h3 className="text-base font-bold mb-3 flex items-center gap-2">
           <Cpu size={18} className="text-emerald" />
-          <span>Hardware Pinout Matrix</span>
+          <span>{t('firmware.pinoutMatrix', 'Hardware Pinout Matrix')}</span>
         </h3>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs font-mono">
             <thead>
               <tr className="border-b border-subtle text-muted uppercase">
-                <th className="py-2.5 px-3">Arduino Pin</th>
-                <th className="py-2.5 px-3">Component / Module</th>
-                <th className="py-2.5 px-3">Hardware Function</th>
-                <th className="py-2.5 px-3">Signal Type</th>
+                <th className="py-2.5 px-3">{t('firmware.pinCol', 'Arduino Pin')}</th>
+                <th className="py-2.5 px-3">{t('firmware.componentCol', 'Component / Module')}</th>
+                <th className="py-2.5 px-3">{t('firmware.functionCol', 'Hardware Function')}</th>
+                <th className="py-2.5 px-3">{t('firmware.signalCol', 'Signal Type')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-subtle">
@@ -209,3 +208,4 @@ const ArduinoFirmware = () => {
 };
 
 export default ArduinoFirmware;
+

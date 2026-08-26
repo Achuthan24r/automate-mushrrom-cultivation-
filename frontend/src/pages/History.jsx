@@ -3,25 +3,18 @@ import { fetchSensorHistory } from '../services/api';
 import HistoryChart from '../charts/HistoryChart';
 import {
   History as HistoryIcon,
-  Download,
-  Calendar,
   Filter,
-  Thermometer,
-  Droplets,
-  Eye,
-  AlertTriangle,
   FileSpreadsheet,
   FileText,
-  Search,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   ShieldCheck,
-  Cpu,
-  Layers
+  Calendar
 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 const History = () => {
+  const { t } = useLanguage();
   const [range, setRange] = useState('today');
   const [historyData, setHistoryData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -141,9 +134,9 @@ const History = () => {
               <HistoryIcon size={22} />
             </div>
             <div>
-              <h1 className="text-2xl md:text-3xl font-extrabold font-heading text-white">Historical Telemetry & Analytics</h1>
+              <h1 className="text-2xl md:text-3xl font-extrabold font-heading text-white">{t('history.title', 'Historical Telemetry & Analytics')}</h1>
               <p className="text-muted text-sm mt-0.5">
-                Analyze past cultivation trends, actuator cycle durations, and spectral health records.
+                {t('history.subtitle', 'Analyze past cultivation trends, actuator cycle durations, and spectral health records.')}
               </p>
             </div>
           </div>
@@ -153,11 +146,11 @@ const History = () => {
         <div className="flex items-center gap-2.5">
           <button className="btn btn-secondary btn-sm" onClick={exportCSV} disabled={historyData.length === 0}>
             <FileSpreadsheet size={15} className="text-emerald" />
-            <span>Export CSV</span>
+            <span>{t('history.exportCSV', 'Export CSV')}</span>
           </button>
           <button className="btn btn-secondary btn-sm" onClick={exportJSON} disabled={historyData.length === 0}>
             <FileText size={15} className="text-cyan" />
-            <span>Export JSON</span>
+            <span>{t('history.exportJSON', 'Export JSON')}</span>
           </button>
         </div>
       </div>
@@ -166,10 +159,10 @@ const History = () => {
       <div className="glass-card mb-6 p-2.5 flex flex-wrap items-center justify-between gap-2 border-card">
         <div className="flex flex-wrap gap-2">
           {[
-            { id: '1h', label: 'Last 1 Hour' },
-            { id: 'today', label: 'Today (24h)' },
-            { id: '7d', label: 'Last 7 Days' },
-            { id: '30d', label: 'Last 30 Days' }
+            { id: '1h', label: t('history.last1h', 'Last 1 Hour') },
+            { id: 'today', label: t('history.today24h', 'Today (24h)') },
+            { id: '7d', label: t('history.last7d', 'Last 7 Days') },
+            { id: '30d', label: t('history.last30d', 'Last 30 Days') }
           ].map((tab) => (
             <button
               key={tab.id}
@@ -182,48 +175,48 @@ const History = () => {
         </div>
 
         <span className="text-xs font-mono text-dim px-2">
-          {historyData.length} Total Telemetry Records Loaded
+          {historyData.length} {t('history.totalRecords', 'Records Loaded')}
         </span>
       </div>
 
       {/* Period Summary KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 mb-6">
         <div className="glass-card p-3.5 border-card">
-          <span className="text-[10px] uppercase font-bold text-dim block">Average Temp</span>
+          <span className="text-[10px] uppercase font-bold text-dim block">{t('history.avgTemp', 'Average Temp')}</span>
           <div className="text-lg font-mono font-bold text-amber-400 mt-1">{kpis.avgTemp}°C</div>
-          <span className="text-[10px] text-dim">Range: {kpis.minTemp}–{kpis.maxTemp}°C</span>
+          <span className="text-[10px] text-dim">{t('sensors.idealRange', 'Range')}: {kpis.minTemp}–{kpis.maxTemp}°C</span>
         </div>
 
         <div className="glass-card p-3.5 border-card">
-          <span className="text-[10px] uppercase font-bold text-dim block">Peak Temp</span>
+          <span className="text-[10px] uppercase font-bold text-dim block">{t('history.peakTemp', 'Peak Temp')}</span>
           <div className="text-lg font-mono font-bold text-rose mt-1">{kpis.maxTemp}°C</div>
-          <span className="text-[10px] text-dim">Highest recorded</span>
+          <span className="text-[10px] text-dim">{t('history.highestRecorded', 'Highest recorded')}</span>
         </div>
 
         <div className="glass-card p-3.5 border-card">
-          <span className="text-[10px] uppercase font-bold text-dim block">Average Humidity</span>
+          <span className="text-[10px] uppercase font-bold text-dim block">{t('history.avgHum', 'Average Humidity')}</span>
           <div className="text-lg font-mono font-bold text-emerald mt-1">{kpis.avgHum}%</div>
-          <span className="text-[10px] text-dim">Range: {kpis.minHum}–{kpis.maxHum}%</span>
+          <span className="text-[10px] text-dim">{t('sensors.idealRange', 'Range')}: {kpis.minHum}–{kpis.maxHum}%</span>
         </div>
 
         <div className="glass-card p-3.5 border-card">
-          <span className="text-[10px] uppercase font-bold text-dim block">Lowest Humidity</span>
+          <span className="text-[10px] uppercase font-bold text-dim block">{t('history.lowestHum', 'Lowest Humidity')}</span>
           <div className="text-lg font-mono font-bold text-cyan mt-1">{kpis.minHum}%</div>
-          <span className="text-[10px] text-dim">Trigger threshold</span>
+          <span className="text-[10px] text-dim">{t('history.triggerThreshold', 'Trigger threshold')}</span>
         </div>
 
         <div className="glass-card p-3.5 border-card">
-          <span className="text-[10px] uppercase font-bold text-dim block">Sprayer Events</span>
+          <span className="text-[10px] uppercase font-bold text-dim block">{t('history.sprayerEvents', 'Sprayer Events')}</span>
           <div className="text-lg font-mono font-bold text-emerald mt-1">{kpis.sprayCount}</div>
-          <span className="text-[10px] text-dim">Relay 1 actuations</span>
+          <span className="text-[10px] text-dim">{t('history.actuations', 'Relay 1 actuations')}</span>
         </div>
 
         <div className="glass-card p-3.5 border-card">
-          <span className="text-[10px] uppercase font-bold text-dim block">Health Alerts</span>
+          <span className="text-[10px] uppercase font-bold text-dim block">{t('history.healthAlerts', 'Health Alerts')}</span>
           <div className={`text-lg font-mono font-bold mt-1 ${kpis.diseaseCount > 0 ? 'text-rose' : 'text-emerald'}`}>
             {kpis.diseaseCount}
           </div>
-          <span className="text-[10px] text-dim">Color anomalies</span>
+          <span className="text-[10px] text-dim">{t('history.anomalies', 'Color anomalies')}</span>
         </div>
       </div>
 
@@ -232,22 +225,22 @@ const History = () => {
         <div className="glass-card-header flex items-center justify-between mb-3">
           <span className="glass-card-title flex items-center gap-2">
             <Calendar size={18} className="text-emerald" />
-            <span className="font-heading font-bold text-white">Continuous Telemetry Trends ({range.toUpperCase()})</span>
+            <span className="font-heading font-bold text-white">{t('history.telemetryTrends', 'Continuous Telemetry Trends')} ({range.toUpperCase()})</span>
           </span>
           <span className="text-xs text-dim font-mono">
-            {historyData.length} data points
+            {historyData.length} {t('history.dataPoints', 'data points')}
           </span>
         </div>
 
         {loading ? (
           <div className="h-64 flex flex-col items-center justify-center text-muted font-sans gap-2">
             <div className="w-8 h-8 rounded-full border-2 border-emerald border-t-transparent animate-spin" />
-            <span>Loading historical dataset...</span>
+            <span>{t('history.loadingDataset', 'Loading historical dataset...')}</span>
           </div>
         ) : historyData.length === 0 ? (
           <div className="h-64 flex flex-col items-center justify-center text-muted font-sans">
             <Calendar size={32} className="text-dim mb-2" />
-            <p>No historical records for this interval. Records populate as hardware transmits data.</p>
+            <p>{t('history.noRecords', 'No historical records for this interval. Records populate as hardware transmits data.')}</p>
           </div>
         ) : (
           <HistoryChart data={historyData} height={320} />
@@ -259,7 +252,7 @@ const History = () => {
         <div className="glass-card-header flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="glass-card-title flex items-center gap-2">
             <HistoryIcon size={18} className="text-emerald" />
-            <span className="font-heading font-bold text-white">Historical Telemetry & Actuation Log</span>
+            <span className="font-heading font-bold text-white">{t('history.actuationLog', 'Historical Telemetry & Actuation Log')}</span>
           </div>
 
           {/* Quick Filters */}
@@ -271,10 +264,10 @@ const History = () => {
                 onChange={(e) => { setFilterActuator(e.target.value); setCurrentPage(1); }}
                 className="bg-transparent text-xs text-white outline-none cursor-pointer"
               >
-                <option value="ALL" className="bg-slate-900 text-white">All Actuators</option>
-                <option value="SPRAY_ON" className="bg-slate-900 text-white">Sprayer ON</option>
-                <option value="FAN_ON" className="bg-slate-900 text-white">Fan ON</option>
-                <option value="MOTOR_ON" className="bg-slate-900 text-white">Motor ON</option>
+                <option value="ALL" className="bg-slate-900 text-white">{t('history.allActuators', 'All Actuators')}</option>
+                <option value="SPRAY_ON" className="bg-slate-900 text-white">{t('history.sprayerOn', 'Sprayer ON')}</option>
+                <option value="FAN_ON" className="bg-slate-900 text-white">{t('history.fanOn', 'Fan ON')}</option>
+                <option value="MOTOR_ON" className="bg-slate-900 text-white">{t('history.motorOn', 'Motor ON')}</option>
               </select>
             </div>
 
@@ -285,10 +278,10 @@ const History = () => {
                 onChange={(e) => { setFilterHealth(e.target.value); setCurrentPage(1); }}
                 className="bg-transparent text-xs text-white outline-none cursor-pointer"
               >
-                <option value="ALL" className="bg-slate-900 text-white">All Health States</option>
-                <option value="HEALTHY" className="bg-slate-900 text-white">Healthy Only</option>
-                <option value="WARNING" className="bg-slate-900 text-white">Warning Only</option>
-                <option value="DISEASE" className="bg-slate-900 text-white">Disease Only</option>
+                <option value="ALL" className="bg-slate-900 text-white">{t('history.allHealthStates', 'All Health States')}</option>
+                <option value="HEALTHY" className="bg-slate-900 text-white">{t('history.healthyOnly', 'Healthy Only')}</option>
+                <option value="WARNING" className="bg-slate-900 text-white">{t('history.warningOnly', 'Warning Only')}</option>
+                <option value="DISEASE" className="bg-slate-900 text-white">{t('history.diseaseOnly', 'Disease Only')}</option>
               </select>
             </div>
           </div>
@@ -298,21 +291,21 @@ const History = () => {
           <table className="w-full text-left text-sm border-collapse">
             <thead>
               <tr className="border-b border-subtle bg-surface-elevated/60 text-xs text-muted uppercase font-semibold">
-                <th className="py-3 px-4">Date & Time</th>
-                <th className="py-3 px-4">Temperature</th>
-                <th className="py-3 px-4">Humidity</th>
-                <th className="py-3 px-4">Cap Color RGB</th>
-                <th className="py-3 px-4">Health Indication</th>
-                <th className="py-3 px-4">Sprayer</th>
-                <th className="py-3 px-4">Fan</th>
-                <th className="py-3 px-4">Harvest Motor</th>
+                <th className="py-3 px-4">{t('history.timestampCol', 'Date & Time')}</th>
+                <th className="py-3 px-4">{t('history.tempCol', 'Temperature')}</th>
+                <th className="py-3 px-4">{t('history.humCol', 'Humidity')}</th>
+                <th className="py-3 px-4">{t('history.spectralCol', 'Cap Color RGB')}</th>
+                <th className="py-3 px-4">{t('history.healthCol', 'Health Indication')}</th>
+                <th className="py-3 px-4">{t('history.sprayerCol', 'Sprayer')}</th>
+                <th className="py-3 px-4">{t('history.fanCol', 'Fan')}</th>
+                <th className="py-3 px-4">{t('history.motorCol', 'Harvest Motor')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-subtle font-mono text-xs">
               {paginatedData.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="text-center py-8 text-muted font-sans">
-                    No matching records found for active filters.
+                    {t('history.noMatchingRecords', 'No matching records found for active filters.')}
                   </td>
                 </tr>
               ) : (
@@ -366,7 +359,7 @@ const History = () => {
         {totalPages > 1 && (
           <div className="p-4 border-t border-subtle flex items-center justify-between">
             <span className="text-xs text-muted">
-              Showing Page {currentPage} of {totalPages} ({filteredData.length} filtered items)
+              {t('history.page', 'Showing Page')} {currentPage} {t('history.of', 'of')} {totalPages} ({filteredData.length} {t('history.filteredItems', 'filtered items')})
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -375,14 +368,14 @@ const History = () => {
                 disabled={currentPage === 1}
               >
                 <ChevronLeft size={14} />
-                <span>Prev</span>
+                <span>{t('history.prev', 'Prev')}</span>
               </button>
               <button
                 className="btn btn-secondary btn-sm"
                 onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
               >
-                <span>Next</span>
+                <span>{t('history.next', 'Next')}</span>
                 <ChevronRight size={14} />
               </button>
             </div>
@@ -394,3 +387,4 @@ const History = () => {
 };
 
 export default History;
+

@@ -1,18 +1,18 @@
 import React from 'react';
 import { useTelemetry } from '../context/TelemetryContext';
+import { useLanguage } from '../context/LanguageContext';
 import SensorCard from '../components/SensorCard';
 import MushroomHealthCard from '../components/MushroomHealthCard';
 import ActuatorCard from '../components/ActuatorCard';
 import AutomationStatusBanner from '../components/AutomationStatusBanner';
 import AlertBanner from '../components/AlertBanner';
 import LiveSensorChart from '../charts/LiveSensorChart';
-import { Sparkles, Activity, Bluetooth, ShieldCheck, RefreshCw, Cpu, Layers, Sprout, Play, Square, Zap } from 'lucide-react';
+import { Bluetooth, Sprout, Play, Square, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const Dashboard = () => {
   const {
     sensorData,
-    deviceStatus,
     settings,
     injectSamplePreset,
     toggleContinuousSimulation,
@@ -20,6 +20,7 @@ const Dashboard = () => {
     activePreset,
     isDataOffline
   } = useTelemetry();
+  const { t } = useLanguage();
 
   const isOnline = !isDataOffline;
 
@@ -37,10 +38,10 @@ const Dashboard = () => {
             </div>
             <div>
               <h1 className="text-2xl md:text-3xl font-extrabold font-heading text-white">
-                {settings.farmName || 'Smart Mushroom Cultivation Dashboard'}
+                {settings.farmName || t('dashboard.title', 'Smart Mushroom Cultivation Dashboard')}
               </h1>
               <p className="text-muted text-sm mt-0.5">
-                Real-time environmental telemetry, spectral disease indication & Arduino autonomous actuators.
+                {t('dashboard.subtitle', 'Real-time environmental telemetry, spectral disease indication & Arduino autonomous actuators.')}
               </p>
             </div>
           </div>
@@ -50,13 +51,13 @@ const Dashboard = () => {
           <div className="glass-card py-2 px-3.5 flex items-center gap-2.5 border-card">
             <span className={`status-dot ${isOnline ? 'healthy pulse' : 'offline'}`} />
             <span className="text-xs font-mono text-white font-bold">
-              {isOnline ? 'HC-05 LINK ACTIVE' : 'DATA STANDBY'}
+              {isOnline ? t('dashboard.linkActive', 'HC-05 LINK ACTIVE') : t('dashboard.linkStandby', 'DATA STANDBY')}
             </span>
           </div>
 
           <Link to="/bluetooth" className="btn btn-secondary btn-sm">
             <Bluetooth size={15} className="text-cyan" />
-            <span>Manage Link</span>
+            <span>{t('dashboard.manageLink', 'Manage Link')}</span>
           </Link>
         </div>
       </div>
@@ -144,8 +145,8 @@ const Dashboard = () => {
               <Zap size={20} className="text-amber-400" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-white">One-Touch Hardware Telemetry Verification</h4>
-              <p className="text-xs text-muted">Test how MushroomGuard responds to physical sensor conditions:</p>
+              <h4 className="text-sm font-bold text-white">{t('dashboard.oneTouchVerification', 'One-Touch Hardware Telemetry Verification')}</h4>
+              <p className="text-xs text-muted">{t('dashboard.testSensorConditions', 'Test how MushroomGuard responds to physical sensor conditions:')}</p>
             </div>
           </div>
 
@@ -155,28 +156,28 @@ const Dashboard = () => {
               onClick={() => injectSamplePreset(0)}
               title="Sample 1: 25.4°C, 82.5%, Spray: OFF, Fan: ON, Health: GOOD"
             >
-              🌿 Sample 1: Healthy
+              {t('dashboard.sampleHealthy', '🌿 Sample 1: Healthy')}
             </button>
             <button
               className={`btn btn-sm ${activePreset === 1 ? 'btn-primary' : 'btn-secondary'}`}
               onClick={() => injectSamplePreset(1)}
               title="Sample 2: 29.8°C, 68.2%, Spray: ON, Fan: ON, Health: WARNING"
             >
-              ⚠️ Sample 2: Thermal Warning
+              {t('dashboard.sampleThermal', '⚠️ Sample 2: Thermal Warning')}
             </button>
             <button
               className={`btn btn-sm ${activePreset === 2 ? 'btn-primary' : 'btn-secondary'}`}
               onClick={() => injectSamplePreset(2)}
               title="Sample 3: 27.1°C, 80.4%, Motor: ON, Health: DISEASE"
             >
-              🚨 Sample 3: Disease Alert
+              {t('dashboard.sampleDisease', '🚨 Sample 3: Disease Alert')}
             </button>
             <button
               className={`btn btn-sm ${isSimulating ? 'btn-danger' : 'btn-outline-emerald'}`}
               onClick={() => toggleContinuousSimulation(!isSimulating)}
             >
               {isSimulating ? <Square size={13} /> : <Play size={13} />}
-              <span>{isSimulating ? 'Stop Stream' : 'Live Stream Emulation'}</span>
+              <span>{isSimulating ? t('dashboard.stopStream', 'Stop Stream') : t('dashboard.startStream', 'Live Stream Emulation')}</span>
             </button>
           </div>
         </div>
@@ -186,3 +187,4 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
+

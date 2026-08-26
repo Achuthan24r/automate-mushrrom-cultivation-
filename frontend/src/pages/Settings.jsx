@@ -1,5 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useTelemetry } from '../context/TelemetryContext';
+import { useLanguage } from '../context/LanguageContext';
+import { usePwa } from '../context/PwaContext';
 import { updateSettings } from '../services/api';
 import { MUSHROOM_SPECIES, MUSHROOM_SPECIES_CATEGORIES } from '../data/mushroomSpecies';
 import {
@@ -7,27 +9,26 @@ import {
   Save,
   Cpu,
   Sliders,
-  Eye,
   Thermometer,
-  Droplets,
   Bell,
-  AlertCircle,
   CheckCircle2,
   Info,
-  Sparkles,
-  Layers,
-  Volume2,
   Check,
   Palette,
-  ShieldCheck,
   Search,
   Clock,
   FlaskConical,
-  Sprout
+  Languages,
+  Download,
+  Smartphone,
+  Wifi,
+  WifiOff
 } from 'lucide-react';
 
 const Settings = () => {
   const { settings, setSettings } = useTelemetry();
+  const { t, language, setLanguage, languages } = useLanguage();
+  const { installApp, isInstalled, setShowInstallModal, isOffline } = usePwa();
   const [formData, setFormData] = useState({ ...settings });
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -93,9 +94,9 @@ const Settings = () => {
               <SettingsIcon size={20} />
             </div>
             <div>
-              <h1 className="text-2xl md:text-3xl font-extrabold font-heading text-white">System Settings & Calibration</h1>
+              <h1 className="text-2xl md:text-3xl font-extrabold font-heading text-white">{t('settings.title', 'System Settings & Calibration')}</h1>
               <p className="text-muted text-sm mt-0.5">
-                Customize threshold bounds, TCS3200 spectral baselines, and cultivation species profiles.
+                {t('settings.subtitle', 'Customize threshold bounds, TCS3200 spectral baselines, cultivation species profiles, and language localization.')}
               </p>
             </div>
           </div>
@@ -109,7 +110,7 @@ const Settings = () => {
             disabled={saving}
           >
             <Save size={15} />
-            <span>{saving ? 'Saving...' : 'Save Configuration'}</span>
+            <span>{saving ? t('settings.saving', 'Saving...') : t('settings.saveConfig', 'Save Configuration')}</span>
           </button>
         </div>
       </div>
@@ -117,17 +118,109 @@ const Settings = () => {
       {savedSuccess && (
         <div className="glass-card mb-6 p-4 border-emerald flex items-center gap-2.5 text-emerald shadow-glow-emerald animate-fade-in">
           <CheckCircle2 size={20} />
-          <span className="text-sm font-bold">Cultivation parameters and sensor calibration successfully updated!</span>
+          <span className="text-sm font-bold">{t('settings.saveSuccess', 'Cultivation parameters and sensor calibration successfully updated!')}</span>
         </div>
       )}
+
+      {/* Indian Languages Selection Section */}
+      <div className="glass-card mb-6 p-6 border-card">
+        <div className="flex items-center justify-between mb-2">
+          <h3 className="text-base font-bold text-white flex items-center gap-2">
+            <Languages size={18} className="text-emerald" />
+            <span>{t('settings.appLanguage', 'Application Language / भाषा निवडा / மொழியை தேர்வு செய்யவும்')}</span>
+          </h3>
+          <span className="badge badge-healthy btn-sm font-mono font-bold">11 Indian Languages</span>
+        </div>
+        <p className="text-xs text-muted mb-4">
+          {t('settings.chooseLanguage', 'Choose your preferred native language for real-time sensor dashboards, hardware status, and historical logs:')}
+        </p>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+          {languages.map((l) => {
+            const isCurrent = language === l.code;
+            return (
+              <button
+                key={l.code}
+                type="button"
+                className={`p-3.5 rounded-xl border flex flex-col items-start gap-1 text-left transition-all ${
+                  isCurrent
+                    ? 'bg-emerald-500/20 border-emerald shadow-glow-emerald'
+                    : 'bg-surface-elevated/70 border-subtle hover:border-emerald/40 hover:bg-surface-elevated'
+                }`}
+                onClick={() => setLanguage(l.code)}
+              >
+                <div className="flex items-center justify-between w-full">
+                  <span className="text-xl">{l.flag}</span>
+                  {isCurrent && (
+                    <span className="w-5 h-5 rounded-full bg-emerald text-black flex items-center justify-center text-xs font-bold">
+                      ✓
+                    </span>
+                  )}
+                </div>
+                <strong className="text-sm font-bold text-white block mt-1">{l.nativeName}</strong>
+                <span className="text-xs text-muted block">{l.name}</span>
+                <span className="text-[10px] text-emerald font-mono bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 mt-1">
+                  {l.region}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* PWA Progressive Web App / Download Section */}
+      <div className="glass-card mb-6 p-6 border-card">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <Download size={18} className="text-emerald" />
+              <span>Progressive Web App (PWA) & Offline Installation</span>
+            </h3>
+            <p className="text-xs text-muted mt-1">
+              Download and install MushroomGuard onto your Windows, Mac, Android, or iOS home screen as a standalone application.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowInstallModal(true)}
+            className="btn btn-primary btn-sm flex items-center gap-2 shrink-0"
+          >
+            <Download size={15} />
+            <span>{isInstalled ? 'Installed App Guide' : 'Download / Install App'}</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-4 text-xs">
+          <div className="p-3 rounded-xl bg-surface-elevated border border-subtle flex items-center justify-between">
+            <span className="text-muted">Installation Status</span>
+            <span className={`badge ${isInstalled ? 'badge-healthy' : 'badge-warning'} btn-sm`}>
+              {isInstalled ? 'STANDALONE APP' : 'BROWSER WEB APP'}
+            </span>
+          </div>
+
+          <div className="p-3 rounded-xl bg-surface-elevated border border-subtle flex items-center justify-between">
+            <span className="text-muted">Network & Cache</span>
+            <span className="badge badge-healthy btn-sm flex items-center gap-1">
+              {isOffline ? <WifiOff size={12} /> : <Wifi size={12} />}
+              {isOffline ? 'OFFLINE READY' : 'SERVICE WORKER ACTIVE'}
+            </span>
+          </div>
+
+          <div className="p-3 rounded-xl bg-surface-elevated border border-subtle flex items-center justify-between">
+            <span className="text-muted">Web Bluetooth / Serial</span>
+            <span className="badge badge-healthy btn-sm">SUPPORTED</span>
+          </div>
+        </div>
+      </div>
 
       {/* Architecture Separation Notice */}
       <div className="glass-card mb-6 p-5 border-amber-500/30 bg-amber-500/5">
         <div className="flex items-start gap-3">
           <Info size={20} className="text-amber shrink-0 mt-0.5" />
           <div className="text-xs text-muted leading-relaxed">
-            <strong className="text-amber block text-sm font-bold mb-0.5">Physical Separation Notice:</strong>
-            These form controls calibrate the <strong>MushroomGuard Real-Time Monitoring & Telemetry Engine</strong>. The <strong>Arduino microcontroller</strong> executes the physical closed-loop relay automation independently based on its flashed code.
+            <strong className="text-amber block text-sm font-bold mb-0.5">{t('settings.separationNotice', 'Physical Separation Notice:')}</strong>
+            {t('settings.separationNoticeBody', 'These form controls calibrate the MushroomGuard Real-Time Monitoring & Telemetry Engine. The Arduino microcontroller executes the physical closed-loop relay automation independently based on its flashed code.')}
           </div>
         </div>
       </div>
@@ -139,10 +232,10 @@ const Settings = () => {
             <div>
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <Sliders size={18} className="text-emerald" />
-                <span>Cultivation Mushroom Species Catalog ({Object.keys(MUSHROOM_SPECIES).length} Varieties)</span>
+                <span>{t('settings.speciesCatalog', 'Cultivation Mushroom Species Catalog')} ({Object.keys(MUSHROOM_SPECIES).length} Varieties)</span>
               </h3>
               <p className="text-xs text-muted mt-0.5">
-                Select any species to auto-configure optimal temperature setpoints, humidity thresholds, and TCS3200 spectral cap calibration.
+                {t('settings.speciesCatalogDesc', 'Select any species to auto-configure optimal temperature setpoints, humidity thresholds, and TCS3200 spectral cap calibration.')}
               </p>
             </div>
 
@@ -152,7 +245,7 @@ const Settings = () => {
               <input
                 type="text"
                 className="input-field text-xs pl-8 py-1.5"
-                placeholder="Search species / genus..."
+                placeholder={t('settings.searchSpecies', 'Search species / genus...')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -239,17 +332,17 @@ const Settings = () => {
                 <div>
                   <div className="flex items-center gap-2">
                     <h4 className="text-sm font-bold text-white">{activeSpeciesDetails.name}</h4>
-                    <span className="badge badge-healthy text-[10px]">PRESET APPLIED</span>
+                    <span className="badge badge-healthy text-[10px]">{t('settings.presetApplied', 'PRESET APPLIED')}</span>
                   </div>
                   <p className="text-xs text-muted mt-0.5 max-w-2xl">{activeSpeciesDetails.description}</p>
                   <div className="flex flex-wrap items-center gap-4 mt-2 text-[11px] text-dim">
                     <span className="flex items-center gap-1">
                       <FlaskConical size={12} className="text-emerald" />
-                      <strong>Substrate:</strong> {activeSpeciesDetails.substrate}
+                      <strong>{t('farmOverview.substrateMedium', 'Substrate')}:</strong> {activeSpeciesDetails.substrate}
                     </span>
                     <span className="flex items-center gap-1">
                       <Clock size={12} className="text-cyan" />
-                      <strong>Flush Cycle:</strong> ~{activeSpeciesDetails.fruitingDays} days
+                      <strong>{t('farmOverview.flushDuration', 'Flush Cycle')}:</strong> ~{activeSpeciesDetails.fruitingDays} {t('farmOverview.daysPerFlush', 'days')}
                     </span>
                   </div>
                 </div>
@@ -257,7 +350,7 @@ const Settings = () => {
 
               <div className="flex md:flex-col items-center md:items-end gap-2 shrink-0 self-stretch justify-between md:justify-center border-t md:border-t-0 md:border-l border-subtle pt-2 md:pt-0 md:pl-4">
                 <div className="text-right">
-                  <span className="text-[10px] uppercase tracking-wider text-muted block font-semibold">Ideal Setpoints</span>
+                  <span className="text-[10px] uppercase tracking-wider text-muted block font-semibold">{t('sensors.idealRange', 'Ideal Setpoints')}</span>
                   <span className="text-xs font-mono font-bold text-white">
                     {activeSpeciesDetails.tempIdeal}°C • {activeSpeciesDetails.humidityIdeal}% RH
                   </span>
@@ -271,12 +364,12 @@ const Settings = () => {
         <div className="glass-card p-6 border-card">
           <h3 className="text-base font-bold text-white mb-4 flex items-center gap-2">
             <Cpu size={18} className="text-emerald" />
-            <span>Farm & Unit Profile Information</span>
+            <span>{t('settings.farmProfile', 'Farm & Unit Profile Information')}</span>
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="form-group">
-              <label className="form-label">Farm / Cultivation Unit Name</label>
+              <label className="form-label">{t('settings.farmUnitName', 'Farm / Cultivation Unit Name')}</label>
               <input
                 type="text"
                 className="input-field"
@@ -287,7 +380,7 @@ const Settings = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Active Mushroom Species</label>
+              <label className="form-label">{t('settings.activeSpecies', 'Active Mushroom Species')}</label>
               <input
                 type="text"
                 className="input-field"
@@ -303,12 +396,12 @@ const Settings = () => {
         <div className="glass-card p-6 border-card">
           <h3 className="text-base font-bold text-white mb-4 flex items-center gap-2">
             <Thermometer size={18} className="text-amber" />
-            <span>Environmental Telemetry Threshold Bounds</span>
+            <span>{t('settings.envThresholds', 'Environmental Telemetry Threshold Bounds')}</span>
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             <div className="form-group">
-              <label className="form-label">Temp Target Min (°C)</label>
+              <label className="form-label">{t('settings.tempMin', 'Temp Target Min (°C)')}</label>
               <input
                 type="number"
                 step="0.5"
@@ -319,7 +412,7 @@ const Settings = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Temp Target Max (°C)</label>
+              <label className="form-label">{t('settings.tempMax', 'Temp Target Max (°C)')}</label>
               <input
                 type="number"
                 step="0.5"
@@ -330,7 +423,7 @@ const Settings = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Humidity Min Target (%)</label>
+              <label className="form-label">{t('settings.humMin', 'Humidity Min Target (%)')}</label>
               <input
                 type="number"
                 step="1"
@@ -341,7 +434,7 @@ const Settings = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Humidity Max Target (%)</label>
+              <label className="form-label">{t('settings.humMax', 'Humidity Max Target (%)')}</label>
               <input
                 type="number"
                 step="1"
@@ -358,10 +451,10 @@ const Settings = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <h3 className="text-base font-bold text-white flex items-center gap-2">
               <Palette size={18} className="text-cyan" />
-              <span>TCS3200 Spectral Color Sensor Baseline Calibration</span>
+              <span>{t('settings.spectralBaseline', 'TCS3200 Spectral Color Sensor Baseline Calibration')}</span>
             </h3>
             <div className="flex items-center gap-2">
-              <span className="text-xs text-muted">Baseline Color Swatch:</span>
+              <span className="text-xs text-muted">{t('settings.baselineSwatch', 'Baseline Color Swatch:')}</span>
               <div
                 className="w-7 h-7 rounded-lg border border-white/20 shadow-md"
                 style={{ backgroundColor: currentRgbString }}
@@ -372,7 +465,7 @@ const Settings = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="form-group">
-              <label className="form-label text-rose">Baseline RED Channel (0–255)</label>
+              <label className="form-label text-rose">{t('settings.baselineRed', 'Baseline RED Channel (0–255)')}</label>
               <input
                 type="number"
                 min="0"
@@ -384,7 +477,7 @@ const Settings = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label text-emerald">Baseline GREEN Channel (0–255)</label>
+              <label className="form-label text-emerald">{t('settings.baselineGreen', 'Baseline GREEN Channel (0–255)')}</label>
               <input
                 type="number"
                 min="0"
@@ -396,7 +489,7 @@ const Settings = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label text-cyan">Baseline BLUE Channel (0–255)</label>
+              <label className="form-label text-cyan">{t('settings.baselineBlue', 'Baseline BLUE Channel (0–255)')}</label>
               <input
                 type="number"
                 min="0"
@@ -413,12 +506,12 @@ const Settings = () => {
         <div className="glass-card p-6 border-card">
           <h3 className="text-base font-bold text-white mb-4 flex items-center gap-2">
             <Bell size={18} className="text-emerald" />
-            <span>Reliability & Alarm Preferences</span>
+            <span>{t('settings.reliabilityAlerts', 'Reliability & Alarm Preferences')}</span>
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
             <div className="form-group mb-0">
-              <label className="form-label">Stale Telemetry Watchdog Timeout (Seconds)</label>
+              <label className="form-label">{t('settings.watchdogTimeout', 'Stale Telemetry Watchdog Timeout (Seconds)')}</label>
               <input
                 type="number"
                 min="3"
@@ -428,14 +521,14 @@ const Settings = () => {
                 onChange={(e) => setFormData({ ...formData, staleTimeoutSec: parseInt(e.target.value, 10) })}
               />
               <span className="text-[11px] text-dim block mt-1">
-                Marks telemetry as DATA OFFLINE if no packet arrives in this time.
+                {t('settings.watchdogDesc', 'Marks telemetry as DATA OFFLINE if no packet arrives in this time.')}
               </span>
             </div>
 
             <div className="glass-card p-4 flex items-center justify-between border-subtle">
               <div>
-                <span className="font-bold text-sm text-white block">Acoustic Alarm Tone</span>
-                <span className="text-xs text-muted">Play soothing chime on warning/critical telemetry</span>
+                <span className="font-bold text-sm text-white block">{t('settings.acousticAlarm', 'Acoustic Alarm Tone')}</span>
+                <span className="text-xs text-muted">{t('settings.acousticAlarmDesc', 'Play soothing chime on warning/critical telemetry')}</span>
               </div>
               <input
                 type="checkbox"
@@ -451,7 +544,7 @@ const Settings = () => {
         <div className="flex justify-end pt-2">
           <button type="submit" className="btn btn-primary btn-lg" disabled={saving}>
             <Save size={18} />
-            <span>{saving ? 'Saving Changes...' : 'Save Configuration Form'}</span>
+            <span>{saving ? t('settings.saving', 'Saving Changes...') : t('settings.saveConfig', 'Save Configuration Form')}</span>
           </button>
         </div>
       </form>
@@ -460,3 +553,5 @@ const Settings = () => {
 };
 
 export default Settings;
+
+

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useTelemetry } from '../context/TelemetryContext';
+import { useLanguage } from '../context/LanguageContext';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -8,11 +9,9 @@ import {
   Volume2,
   VolumeX,
   Trash2,
-  Filter,
   Check,
   Info,
   Sparkles,
-  Layers,
   Thermometer,
   Droplets,
   Eye,
@@ -28,6 +27,7 @@ const Alerts = () => {
     settings,
     setSettings
   } = useTelemetry();
+  const { t } = useLanguage();
 
   const [filter, setFilter] = useState('all'); // 'all' | 'critical' | 'warning' | 'active' | 'resolved'
   const [clearing, setClearing] = useState(false);
@@ -95,9 +95,9 @@ const Alerts = () => {
               <AlertTriangle size={22} />
             </div>
             <div>
-              <h1 className="text-2xl md:text-3xl font-extrabold font-heading text-white">Alerts & Alarm Incident Center</h1>
+              <h1 className="text-2xl md:text-3xl font-extrabold font-heading text-white">{t('alerts.title', 'Alerts & Alarm Incident Center')}</h1>
               <p className="text-muted text-sm mt-0.5">
-                Real-time threshold deviations, hardware disconnect watchdogs, and color disease anomalies.
+                {t('alerts.subtitle', 'Real-time threshold deviations, hardware disconnect watchdogs, and color disease anomalies.')}
               </p>
             </div>
           </div>
@@ -111,7 +111,7 @@ const Alerts = () => {
             title="Toggle Audio Tone on Anomaly"
           >
             {settings.audioAlertsEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
-            <span>Acoustic Alarm: {settings.audioAlertsEnabled ? 'ON' : 'MUTED'}</span>
+            <span>{t('alerts.acousticAlarm', 'Acoustic Alarm:')} {settings.audioAlertsEnabled ? t('common.on', 'ON') : t('common.muted', 'MUTED')}</span>
           </button>
 
           <button
@@ -120,7 +120,7 @@ const Alerts = () => {
             title="Test Alarm Sound"
           >
             <Sparkles size={14} className={soundTesting ? 'text-amber animate-spin' : 'text-emerald'} />
-            <span>Test Sound</span>
+            <span>{t('alerts.testSound', 'Test Sound')}</span>
           </button>
 
           {activeAlerts.length > 0 && (
@@ -130,7 +130,7 @@ const Alerts = () => {
               title="Acknowledge all open alerts"
             >
               <CheckCircle2 size={14} />
-              <span>Acknowledge All</span>
+              <span>{t('alerts.acknowledgeAll', 'Acknowledge All')}</span>
             </button>
           )}
 
@@ -140,7 +140,7 @@ const Alerts = () => {
             disabled={clearing}
           >
             <Trash2 size={14} className="text-rose" />
-            <span>Clear Resolved</span>
+            <span>{t('alerts.clearResolved', 'Clear Resolved')}</span>
           </button>
         </div>
       </div>
@@ -149,12 +149,12 @@ const Alerts = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <div className="glass-card p-5 border-card flex items-center justify-between">
           <div>
-            <span className="text-xs uppercase font-semibold text-muted tracking-wider">Active Alarms</span>
+            <span className="text-xs uppercase font-semibold text-muted tracking-wider">{t('alerts.activeAlarms', 'Active Alarms')}</span>
             <div className="text-2xl font-bold font-heading text-rose mt-1 flex items-center gap-2">
               <span>{activeAlerts.length}</span>
               {activeAlerts.length > 0 && <span className="status-dot critical pulse" />}
             </div>
-            <span className="text-[11px] text-dim block mt-0.5">Require operator acknowledgement</span>
+            <span className="text-[11px] text-dim block mt-0.5">{t('alerts.requireAck', 'Require operator acknowledgement')}</span>
           </div>
           <div className="sensor-icon-circle icon-temp">
             <ShieldAlert size={22} className="text-rose" />
@@ -163,9 +163,9 @@ const Alerts = () => {
 
         <div className="glass-card p-5 border-card flex items-center justify-between">
           <div>
-            <span className="text-xs uppercase font-semibold text-muted tracking-wider">Total Incidents Recorded</span>
+            <span className="text-xs uppercase font-semibold text-muted tracking-wider">{t('alerts.totalIncidents', 'Total Incidents Recorded')}</span>
             <div className="text-2xl font-bold font-heading text-white mt-1">{alerts.length}</div>
-            <span className="text-[11px] text-dim block mt-0.5">Cumulative farm log history</span>
+            <span className="text-[11px] text-dim block mt-0.5">{t('alerts.cumulativeLog', 'Cumulative farm log history')}</span>
           </div>
           <div className="sensor-icon-circle icon-color">
             <Bell size={22} className="text-cyan" />
@@ -174,13 +174,13 @@ const Alerts = () => {
 
         <div className="glass-card p-5 border-card flex items-center justify-between">
           <div>
-            <span className="text-xs uppercase font-semibold text-muted tracking-wider">Resolved Rate</span>
+            <span className="text-xs uppercase font-semibold text-muted tracking-wider">{t('alerts.resolvedRate', 'Resolved Rate')}</span>
             <div className="text-2xl font-bold font-heading text-emerald mt-1">
               {alerts.length > 0
                 ? `${Math.round((alerts.filter(a => a.resolved).length / alerts.length) * 100)}%`
                 : '100%'}
             </div>
-            <span className="text-[11px] text-dim block mt-0.5">{alerts.filter(a => a.resolved).length} incidents resolved</span>
+            <span className="text-[11px] text-dim block mt-0.5">{alerts.filter(a => a.resolved).length} {t('alerts.resolvedCount', 'incidents resolved')}</span>
           </div>
           <div className="sensor-icon-circle icon-hum">
             <CheckCircle2 size={22} className="text-emerald" />
@@ -192,12 +192,12 @@ const Alerts = () => {
       <div className="glass-card p-5 mb-6 border-card">
         <h3 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
           <Sliders size={16} className="text-emerald" />
-          <span>Active Environmental Trigger Bounds</span>
+          <span>{t('alerts.activeTriggerBounds', 'Active Environmental Trigger Bounds')}</span>
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs">
           <div className="p-3 rounded-xl bg-surface-elevated border border-subtle">
             <div className="flex items-center justify-between text-muted mb-1">
-              <span className="font-semibold flex items-center gap-1.5"><Thermometer size={14} className="text-amber-400" /> Temperature</span>
+              <span className="font-semibold flex items-center gap-1.5"><Thermometer size={14} className="text-amber-400" /> {t('sensors.temperature', 'Temperature')}</span>
               <span className="badge badge-healthy btn-sm font-mono">{settings.tempMin || 18}–{settings.tempMax || 26}°C</span>
             </div>
             <span className="text-[11px] text-dim">Alarm triggers if &gt;28.5°C or &lt;16°C.</span>
@@ -205,7 +205,7 @@ const Alerts = () => {
 
           <div className="p-3 rounded-xl bg-surface-elevated border border-subtle">
             <div className="flex items-center justify-between text-muted mb-1">
-              <span className="font-semibold flex items-center gap-1.5"><Droplets size={14} className="text-emerald" /> Relative Humidity</span>
+              <span className="font-semibold flex items-center gap-1.5"><Droplets size={14} className="text-emerald" /> {t('sensors.humidity', 'Relative Humidity')}</span>
               <span className="badge badge-healthy btn-sm font-mono">{settings.humidityMin || 80}–{settings.humidityMax || 95}%</span>
             </div>
             <span className="text-[11px] text-dim">Alarm triggers if &lt;70% RH or &gt;97% RH.</span>
@@ -213,7 +213,7 @@ const Alerts = () => {
 
           <div className="p-3 rounded-xl bg-surface-elevated border border-subtle">
             <div className="flex items-center justify-between text-muted mb-1">
-              <span className="font-semibold flex items-center gap-1.5"><Eye size={14} className="text-cyan" /> TCS3200 Cap Pigment</span>
+              <span className="font-semibold flex items-center gap-1.5"><Eye size={14} className="text-cyan" /> {t('sensors.colorHealthIndication', 'TCS3200 Cap Pigment')}</span>
               <span className="badge badge-healthy btn-sm font-mono">RGB Baseline</span>
             </div>
             <span className="text-[11px] text-dim">Alarm triggers on severe spectral deviation.</span>
@@ -227,25 +227,25 @@ const Alerts = () => {
           className={`btn btn-sm ${filter === 'all' ? 'btn-primary' : 'btn-secondary'}`}
           onClick={() => setFilter('all')}
         >
-          All Notifications ({alerts.length})
+          {t('alerts.allIncidents', 'All Notifications')} ({alerts.length})
         </button>
         <button
           className={`btn btn-sm ${filter === 'active' ? 'btn-primary' : 'btn-secondary'}`}
           onClick={() => setFilter('active')}
         >
-          Active Alarms ({activeAlerts.length})
+          {t('alerts.activeAlarms', 'Active Alarms')} ({activeAlerts.length})
         </button>
         <button
           className={`btn btn-sm ${filter === 'critical' ? 'btn-danger' : 'btn-secondary'}`}
           onClick={() => setFilter('critical')}
         >
-          Critical Only ({alerts.filter(a => !a.resolved && a.severity === 'critical').length})
+          {t('alerts.criticalOnly', 'Critical Only')} ({alerts.filter(a => !a.resolved && a.severity === 'critical').length})
         </button>
         <button
           className={`btn btn-sm ${filter === 'resolved' ? 'btn-primary' : 'btn-secondary'}`}
           onClick={() => setFilter('resolved')}
         >
-          Resolved ({alerts.filter(a => a.resolved).length})
+          {t('alerts.resolved', 'Resolved')} ({alerts.filter(a => a.resolved).length})
         </button>
       </div>
 
@@ -254,9 +254,9 @@ const Alerts = () => {
         {filteredAlerts.length === 0 ? (
           <div className="alerts-empty-state py-12 text-center">
             <CheckCircle2 size={40} className="text-emerald mx-auto mb-2" />
-            <h3 className="font-bold text-base text-white">No active incident alarms to display</h3>
+            <h3 className="font-bold text-base text-white">{t('alerts.noActiveAlarms', 'No active incident alarms to display')}</h3>
             <p className="text-xs text-muted max-w-sm mx-auto mt-1">
-              All environmental telemetry parameters, closed-loop relays, and Bluetooth packets are within safe target ranges.
+              {t('alerts.allParametersSafe', 'All environmental telemetry parameters, closed-loop relays, and Bluetooth packets are within safe target ranges.')}
             </p>
           </div>
         ) : (
@@ -289,7 +289,7 @@ const Alerts = () => {
                           isCritical ? 'badge-critical' :
                           isWarning ? 'badge-warning' : 'badge-healthy'
                         }`}>
-                          {alert.resolved ? 'RESOLVED' : alert.severity.toUpperCase()}
+                          {alert.resolved ? t('alerts.resolved', 'RESOLVED') : alert.severity.toUpperCase()}
                         </span>
                         <span className="text-xs font-mono text-dim">
                           {new Date(alert.timestamp).toLocaleString()}
@@ -307,7 +307,7 @@ const Alerts = () => {
                       onClick={() => handleResolveAlert(alert._id)}
                     >
                       <Check size={14} className="text-emerald" />
-                      <span>Acknowledge & Resolve</span>
+                      <span>{t('alerts.acknowledgeResolve', 'Acknowledge & Resolve')}</span>
                     </button>
                   )}
                 </div>
@@ -321,3 +321,4 @@ const Alerts = () => {
 };
 
 export default Alerts;
+

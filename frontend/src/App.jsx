@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
 import Navbar from './components/Navbar';
 import BottomNav from './components/BottomNav';
+import InstallModal from './components/InstallModal';
 
 // Pages
 import Dashboard from './pages/Dashboard';
@@ -44,8 +45,12 @@ function App() {
 
       {/* Mobile Bottom Navigation (hidden on desktop) */}
       <BottomNav />
+
+      {/* Interactive PWA Install Modal */}
+      <InstallModal />
     </div>
   );
 }
 
 export default App;
+
